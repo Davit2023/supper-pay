@@ -1,0 +1,29 @@
+{# Expects: app, nav_active in ('overview', 'integrate', 'settings', 'logs') #}
+<a
+  href="{{ url_for('web.developer_app_project', app_id=app.id) }}"
+  class="portal-nav-item {% if nav_active == 'overview' %}is-active{% endif %}"
+>
+  <i class="fa-solid fa-house-chimney portal-nav-icon"></i>
+  <span class="portal-nav-label">Overview</span>
+</a>
+<a
+  href="{{ url_for('web.developer_app_integrate', app_id=app.id) }}"
+  class="portal-nav-item {% if nav_active == 'integrate' %}is-active{% endif %}"
+>
+  <i class="fa-solid fa-plug portal-nav-icon"></i>
+  <span class="portal-nav-label">API &amp; integrate</span>
+</a>
+<a
+  href="{{ url_for('web.developer_app_settings', app_id=app.id) }}"
+  class="portal-nav-item {% if nav_active == 'settings' %}is-active{% endif %}"
+>
+  <i class="fa-solid fa-sliders portal-nav-icon"></i>
+  <span class="portal-nav-label">Config &amp; security</span>
+</a>
+<a
+  href="{{ url_for('web.developer_app_logs', app_id=app.id) }}"
+  class="portal-nav-item {% if nav_active == 'logs' %}is-active{% endif %}"
+>
+  <i class="fa-solid fa-list-ul portal-nav-icon"></i>
+  <span class="portal-nav-label">API logs</span>
+</a>

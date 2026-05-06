@@ -1,0 +1,203 @@
+{% extends "layouts/admin_console.html" %}
+{% block title %}Platform config — Bakong Pay{% endblock %}
+{% block admin_header_title %}Platform config{% endblock %}
+{% block content %}
+<div class="admin-page">
+
+  {# ── Page header ── #}
+  <div class="admin-page-hd">
+    <p class="admin-lead" style="margin:0">
+      Runtime configuration — environment variables, gateway defaults, and platform behaviour.
+      Settings marked <strong>secret</strong> are masked for security.
+    </p>
+  </div>
+
+  {# ── Runtime environment row ── #}
+  <div class="admin-2col">
+
+    {# Left: Env vars ── #}
+    <div class="admin-card" style="height:fit-content">
+      <div class="admin-card-hd">
+        <h2 class="admin-section-title">
+          <span class="admin-section-icon admin-section-icon--blue"><i class="fa-solid fa-terminal" aria-hidden="true"></i></span>
+          Environment variables
+        </h2>
+        <p class="admin-section-sub">Read from process environment at startup. Change via <code>.env</code> or your deployment secrets store.</p>
+      </div>
+      <div style="overflow:hidden">
+        {% for v in env_vars %}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 1.25rem;border-bottom:1px solid rgba(30,45,69,.5);{% if loop.last %}border-bottom:0{% endif %}">
+          <div style="min-width:0">
+            <div style="display:flex;align-items:center;gap:.45rem;margin-bottom:.2rem">
+              <span class="admin-env-pill">{{ v.key }}</span>
+              {% if v.secret %}
+              <span style="font-size:.5625rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--app-text-faint);background:rgba(139,149,168,.1);border:1px solid var(--app-border);border-radius:4px;padding:.1rem .35rem">secret</span>
+              {% endif %}
+            </div>
+            <div style="font-size:.8125rem;color:var(--app-text-muted)">{{ v.label }}</div>
+          </div>
+          <div style="flex-shrink:0;text-align:right">
+            {% if v.set %}
+              <span style="font-family:var(--app-mono,ui-monospace,monospace);font-size:.8125rem;color:var(--app-text)">{{ v.value }}</span>
+              <div style="margin-top:.15rem"><span class="admin-pill-ok" style="font-size:.6rem">Set</span></div>
+            {% else %}
+              <span style="font-size:.8125rem;color:var(--app-text-faint)">—</span>
+              <div style="margin-top:.15rem"><span class="admin-pill-muted" style="font-size:.6rem">Not set</span></div>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {# Right: Quick-reference panels ── #}
+    <div style="display:flex;flex-direction:column;gap:1rem">
+
+      {# Gateway defaults ── #}
+      <div class="admin-card">
+        <div class="admin-card-hd">
+          <h2 class="admin-section-title">
+            <span class="admin-section-icon"><i class="fa-solid fa-sliders" aria-hidden="true"></i></span>
+            Gateway defaults
+          </h2>
+          <p class="admin-section-sub">Fallback values used when a client app has no project-level overrides.</p>
+        </div>
+        <div class="admin-card-bd">
+          <div style="display:flex;flex-direction:column;gap:.65rem">
+            <div class="admin-config-banner">
+              <div class="admin-config-banner-icon" style="background:rgba(45,212,191,.1);color:var(--app-success)">
+                <i class="fa-solid fa-circle-check"></i>
+              </div>
+              <div class="admin-config-banner-body">
+                <div class="admin-config-banner-title">CORS allowed methods</div>
+                <div class="admin-config-banner-sub">
+                  Configured in <a href="{{ url_for('web.security') }}" style="color:var(--app-accent)">CORS &amp; IP policy</a>. Default: <code>GET, POST, OPTIONS</code>.
+                </div>
+              </div>
+            </div>
+            <div class="admin-config-banner">
+              <div class="admin-config-banner-icon" style="background:rgba(96,165,250,.1);color:#60a5fa">
+                <i class="fa-solid fa-key"></i>
+              </div>
+              <div class="admin-config-banner-body">
+                <div class="admin-config-banner-title">API key rate limit</div>
+                <div class="admin-config-banner-sub">Managed per-app in <a href="{{ url_for('web.apps_list') }}" style="color:var(--app-accent)">API providers &amp; apps</a>. No global limit yet.</div>
+              </div>
+            </div>
+            <div class="admin-config-banner">
+              <div class="admin-config-banner-icon" style="background:rgba(240,201,106,.1);color:#f0c96a">
+                <i class="fa-solid fa-gauge-high"></i>
+              </div>
+              <div class="admin-config-banner-body">
+                <div class="admin-config-banner-title">Log retention</div>
+                <div class="admin-config-banner-sub">All <code>RequestLog</code> rows are kept indefinitely. Purge manually via the database if needed.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {# Bakong API ── #}
+      <div class="admin-card">
+        <div class="admin-card-hd">
+          <h2 class="admin-section-title">
+            <span class="admin-section-icon admin-section-icon--warn"><i class="fa-solid fa-link" aria-hidden="true"></i></span>
+            Bakong / NBC integration
+          </h2>
+          <p class="admin-section-sub">Token and endpoint used for KHQR payment generation.</p>
+        </div>
+        <div class="admin-card-bd">
+          <div style="display:flex;flex-direction:column;gap:.5rem">
+            <p class="admin-lead" style="margin:0;font-size:.8125rem">
+              <i class="fa-solid fa-circle-info" style="margin-right:.4rem;opacity:.5"></i>
+              The shared <span class="admin-env-pill">BAKONG_TOKEN</span> is loaded at startup. To rotate it,
+              update the environment variable and restart the service. Per-app token overrides are set in the
+              {% if can('manage_api_keys') %}
+              <a href="{{ url_for('web.apps_list') }}">app detail view</a>.
+              {% else %}
+              app detail view.
+              {% endif %}
+            </p>
+            <p class="admin-lead" style="margin:0;font-size:.8125rem">
+              <i class="fa-solid fa-triangle-exclamation" style="margin-right:.4rem;color:#fbbf24;opacity:.75"></i>
+              Never commit the Bakong token to source control. Use <code>.env</code> or a secrets manager.
+            </p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  {# ── System status ── #}
+  <div class="admin-card">
+    <div class="admin-card-hd">
+      <h2 class="admin-section-title">
+        <span class="admin-section-icon admin-section-icon--blue"><i class="fa-solid fa-server" aria-hidden="true"></i></span>
+        System quick-links
+      </h2>
+      <p class="admin-section-sub">Jump to key management areas from here.</p>
+    </div>
+    <div class="admin-card-bd">
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.75rem">
+        {% if can('view_dashboard') %}
+        <a href="{{ url_for('web.dashboard') }}" style="text-decoration:none">
+          <div class="admin-config-banner" style="cursor:pointer;transition:border-color .15s,background .15s" onmouseover="this.style.borderColor='var(--app-border-strong)'" onmouseout="this.style.borderColor=''">
+            <div class="admin-config-banner-icon" style="background:rgba(230,57,70,.1);color:var(--app-accent)"><i class="fa-solid fa-gauge"></i></div>
+            <div class="admin-config-banner-body">
+              <div class="admin-config-banner-title">Overview</div>
+              <div class="admin-config-banner-sub">Dashboard &amp; KPIs</div>
+            </div>
+          </div>
+        </a>
+        {% endif %}
+        {% if can('manage_api_keys') %}
+        <a href="{{ url_for('web.apps_list') }}" style="text-decoration:none">
+          <div class="admin-config-banner" style="cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='var(--app-border-strong)'" onmouseout="this.style.borderColor=''">
+            <div class="admin-config-banner-icon" style="background:rgba(96,165,250,.1);color:#60a5fa"><i class="fa-solid fa-puzzle-piece"></i></div>
+            <div class="admin-config-banner-body">
+              <div class="admin-config-banner-title">Apps</div>
+              <div class="admin-config-banner-sub">API keys &amp; apps</div>
+            </div>
+          </div>
+        </a>
+        {% endif %}
+        {% if can('manage_security') %}
+        <a href="{{ url_for('web.security') }}" style="text-decoration:none">
+          <div class="admin-config-banner" style="cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='var(--app-border-strong)'" onmouseout="this.style.borderColor=''">
+            <div class="admin-config-banner-icon" style="background:rgba(251,191,36,.1);color:#fbbf24"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="admin-config-banner-body">
+              <div class="admin-config-banner-title">Security</div>
+              <div class="admin-config-banner-sub">CORS &amp; IP policy</div>
+            </div>
+          </div>
+        </a>
+        {% endif %}
+        {% if can('view_logs') %}
+        <a href="{{ url_for('web.logs') }}" style="text-decoration:none">
+          <div class="admin-config-banner" style="cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='var(--app-border-strong)'" onmouseout="this.style.borderColor=''">
+            <div class="admin-config-banner-icon" style="background:rgba(45,212,191,.1);color:var(--app-success)"><i class="fa-solid fa-clipboard-list"></i></div>
+            <div class="admin-config-banner-body">
+              <div class="admin-config-banner-title">Audit logs</div>
+              <div class="admin-config-banner-sub">HTTP traffic</div>
+            </div>
+          </div>
+        </a>
+        {% endif %}
+        {% if can('manage_users') %}
+        <a href="{{ url_for('web.roles_list') }}" style="text-decoration:none">
+          <div class="admin-config-banner" style="cursor:pointer;transition:border-color .15s" onmouseover="this.style.borderColor='var(--app-border-strong)'" onmouseout="this.style.borderColor=''">
+            <div class="admin-config-banner-icon" style="background:rgba(167,139,250,.1);color:#a78bfa"><i class="fa-solid fa-user-shield"></i></div>
+            <div class="admin-config-banner-body">
+              <div class="admin-config-banner-title">Roles</div>
+              <div class="admin-config-banner-sub">Permissions matrix</div>
+            </div>
+          </div>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

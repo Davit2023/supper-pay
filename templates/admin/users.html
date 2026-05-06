@@ -1,0 +1,435 @@
+{% extends "layouts/admin_console.html" %}
+{% block title %}Operator team — Bakong Pay{% endblock %}
+{% block admin_header_title %}Operator team{% endblock %}
+{% block content %}
+<div class="admin-page">
+
+  {# ── Page header ── #}
+  <div class="admin-page-hd">
+    <div class="admin-page-hd-meta">
+      <p class="admin-lead" style="margin:0">
+        Manage operator accounts — assign roles, reset passwords, or toggle access from the row editor.
+      </p>
+    </div>
+    <div class="admin-page-hd-actions">
+      <button type="button" class="app-btn-primary admin-btn-compact" id="openCreateOperatorDrawer" style="width:auto">
+        <i class="fa-solid fa-user-plus" style="margin-right:.35rem"></i>Create operator
+      </button>
+      {% if can('manage_users') %}
+      <a href="{{ url_for('web.roles_list') }}" class="app-btn-secondary admin-btn-compact" style="width:auto;text-decoration:none">
+        <i class="fa-solid fa-shield-halved" style="margin-right:.3rem"></i>Roles &amp; permissions
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  {# ── Operators table ── #}
+  {% if users %}
+  <div class="admin-dt-surface">
+    <div class="admin-card-hd">
+      <div class="admin-card-hd-row">
+        <div>
+          <h2 class="admin-card-title">
+            <i class="fa-solid fa-users" style="margin-right:.4rem;opacity:.55"></i>
+            Operators
+            <span class="admin-pill-muted" style="margin-left:.45rem;font-weight:500">{{ users|length }}</span>
+          </h2>
+          <p class="admin-card-sub">Sort and search below. Use <strong>Edit</strong> for role, password, and activation.</p>
+        </div>
+        <button type="button" class="app-btn-primary admin-btn-compact" id="openCreateOperatorDrawerTable" style="width:auto;align-self:center">
+          <i class="fa-solid fa-user-plus" style="margin-right:.3rem"></i>New operator
+        </button>
+      </div>
+    </div>
+    <table class="admin-dt admin-dt-users display nowrap" style="width:100%" data-admin-dt-users="1">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>User</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Created (UTC)</th>
+          <th class="admin-dt-col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for u in users %}
+        <tr>
+          <td data-order="{{ u.id }}">
+            <span class="admin-user-id">#{{ u.id }}</span>
+          </td>
+          <td>
+            <div class="admin-user-cell">
+              <div class="admin-user-avatar" aria-hidden="true">{{ u.username[:2]|upper }}</div>
+              <div class="admin-user-cell-text">
+                <div class="admin-user-cell-name">
+                  <strong>{{ u.username }}</strong>
+                  {% if current_admin and u.id == current_admin.id %}
+                  <span class="admin-pill-muted admin-user-you-pill">you</span>
+                  {% endif %}
+                </div>
+                <div class="admin-user-cell-meta">Operator account</div>
+              </div>
+            </div>
+          </td>
+          <td>
+            <span class="admin-role-pill" data-role="{{ u.role }}">{{ u.role.replace('_', ' ')|title }}</span>
+          </td>
+          <td data-order="{{ '1' if u.is_active else '0' }}">
+            {% if u.is_active %}
+            <span class="admin-pill-ok"><i class="fa-solid fa-circle-check" style="margin-right:.25rem;font-size:.55rem"></i>Active</span>
+            {% else %}
+            <span class="admin-pill-muted"><i class="fa-regular fa-circle" style="margin-right:.25rem;font-size:.55rem"></i>Inactive</span>
+            {% endif %}
+          </td>
+          <td data-order="{{ u.created_at.isoformat() }}" title="{{ u.created_at.strftime('%Y-%m-%d %H:%M:%S') }} UTC">
+            <span class="admin-user-created-date">{{ u.created_at.strftime('%Y-%m-%d') }}</span>
+            <span class="admin-user-created-time">{{ u.created_at.strftime('%H:%M') }}</span>
+          </td>
+          <td class="admin-kebab-cell">
+            {% if can_manage_user(u) %}
+            <button
+              type="button"
+              class="admin-user-edit-btn"
+              data-open-user-drawer="{{ u.id }}"
+              data-username="{{ u.username | e }}"
+              data-role="{{ u.role }}"
+              data-active="{{ '1' if u.is_active else '0' }}"
+              data-is-self="{{ '1' if current_admin and u.id == current_admin.id else '0' }}"
+              data-url-role="{{ url_for('web.users_set_role', user_id=u.id) }}"
+              data-url-toggle="{{ url_for('web.users_toggle_active', user_id=u.id) }}"
+              data-url-password="{{ url_for('web.users_set_password', user_id=u.id) }}"
+            >
+              <i class="fa-solid fa-pen-to-square"></i> Edit
+            </button>
+            {% else %}
+            <span style="color:var(--app-text-faint);font-size:.75rem">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="admin-card admin-card-bd" style="text-align:center;padding:2.5rem 1.25rem">
+    <p class="admin-lead" style="margin:0 0 1rem;color:var(--app-text-faint)">
+      <i class="fa-solid fa-users-slash" style="font-size:1.5rem;display:block;margin-bottom:.5rem;opacity:.3"></i>
+      No operator accounts yet.
+    </p>
+    <button type="button" class="app-btn-primary admin-btn-compact" id="openCreateOperatorDrawerEmpty" style="width:auto">
+      <i class="fa-solid fa-user-plus" style="margin-right:.35rem"></i>Create first operator
+    </button>
+  </div>
+  {% endif %}
+
+</div>
+
+{# ── Shared overlay ── #}
+<div class="adm-drawer-overlay" id="userDrawerOverlay"></div>
+
+{# ── Create operator drawer ── #}
+<aside class="adm-drawer" id="createOperatorDrawer" aria-label="Create operator" hidden>
+  <div class="adm-drawer-hd">
+    <div>
+      <div class="adm-drawer-title">
+        <i class="fa-solid fa-user-plus" style="margin-right:.4rem;opacity:.75"></i>New operator
+      </div>
+      <div class="adm-drawer-sub">They can sign in immediately with the password you set. Ask them to change it after first login.</div>
+    </div>
+    <button type="button" class="adm-drawer-close" id="createDrawerClose" aria-label="Close">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <div class="adm-drawer-body">
+    <form method="post" action="{{ url_for('web.users_list') }}" id="createOperatorForm">
+      <div class="adm-drawer-field" style="margin-bottom:1rem">
+        <label class="form-label" for="create_username">Username</label>
+        <input id="create_username" name="username" autocomplete="off" class="form-input" required placeholder="e.g. alice" minlength="2" />
+        <p style="margin:.35rem 0 0;font-size:.6875rem;color:var(--app-text-faint)">At least 2 characters. Must be unique.</p>
+      </div>
+      <div class="adm-drawer-field" style="margin-bottom:1rem">
+        <label class="form-label" for="create_password">Initial password</label>
+        <input id="create_password" name="password" type="password" autocomplete="new-password" minlength="8" class="form-input" required placeholder="Minimum 8 characters" />
+      </div>
+      <div class="adm-drawer-field" style="margin-bottom:1.25rem">
+        <label class="form-label" for="create_role">Role</label>
+        <select id="create_role" name="role" class="form-input">
+          {% for r in roles_for_form %}
+          <option value="{{ r }}">{{ r.replace('_', ' ')|title }}</option>
+          {% endfor %}
+        </select>
+        <p style="margin:.35rem 0 0;font-size:.6875rem;color:var(--app-text-faint)">
+          {% if can('manage_users') %}
+          <a href="{{ url_for('web.roles_list') }}">Compare role permissions →</a>
+          {% else %}
+          Role defines what this operator can access in the console.
+          {% endif %}
+        </p>
+      </div>
+      <button type="submit" class="app-btn-primary" style="width:100%">
+        <i class="fa-solid fa-user-plus" style="margin-right:.35rem"></i>Create operator account
+      </button>
+    </form>
+  </div>
+  <div class="adm-drawer-ft">
+    <button type="button" class="app-btn-secondary admin-btn-compact" id="createDrawerCloseBtn">Cancel</button>
+  </div>
+</aside>
+
+{# ── Edit operator drawer ── #}
+<aside class="adm-drawer" id="editUserDrawer" aria-label="Edit operator" hidden>
+  <div class="adm-drawer-hd">
+    <div>
+      <div class="adm-drawer-title" id="drawerUserTitle">Edit operator</div>
+      <div class="adm-drawer-sub" id="drawerUserSub"></div>
+    </div>
+    <button type="button" class="adm-drawer-close" id="userDrawerClose" aria-label="Close">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <div class="adm-drawer-body">
+
+    <div class="adm-drawer-section">
+      <div class="adm-drawer-section-title">
+        <i class="fa-solid fa-tag" style="margin-right:.35rem"></i>Assign role
+      </div>
+      <form id="drawerRoleForm" method="post" action="">
+        <div class="adm-drawer-field" style="margin-bottom:.65rem">
+          <label class="form-label" for="drawerRoleSelect">Role</label>
+          <select id="drawerRoleSelect" name="role" class="form-input">
+            {% for r in roles_for_form %}
+            <option value="{{ r }}">{{ r.replace('_', ' ')|title }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="app-btn-secondary admin-btn-compact" style="width:auto">
+          <i class="fa-solid fa-tag" style="margin-right:.3rem"></i>Update role
+        </button>
+      </form>
+    </div>
+
+    <div class="adm-drawer-section">
+      <div class="adm-drawer-section-title">
+        <i class="fa-solid fa-key" style="margin-right:.35rem"></i>Reset password
+      </div>
+      <form id="drawerPasswordForm" method="post" action="">
+        <div class="adm-drawer-field" style="margin-bottom:.65rem">
+          <label class="form-label" for="drawerPasswordInput">New password (min 8 chars)</label>
+          <input id="drawerPasswordInput" type="password" name="password" minlength="8" autocomplete="new-password" class="form-input" placeholder="Enter new password…" />
+        </div>
+        <button type="submit" class="app-btn-secondary admin-btn-compact" style="width:auto">
+          <i class="fa-solid fa-key" style="margin-right:.3rem"></i>Set password
+        </button>
+      </form>
+    </div>
+
+    <div id="drawerToggleSection">
+      <div class="adm-drawer-section">
+        <div class="adm-drawer-section-title">
+          <i class="fa-solid fa-power-off" style="margin-right:.35rem"></i>Account status
+        </div>
+        <form id="drawerToggleForm" method="post" action="">
+          <p class="admin-lead" style="margin:0 0 .65rem;font-size:.8125rem" id="drawerToggleDesc"></p>
+          <button type="submit" class="app-btn-secondary admin-btn-compact" id="drawerToggleBtn" style="width:auto"></button>
+        </form>
+      </div>
+    </div>
+
+  </div>
+  <div class="adm-drawer-ft">
+    <button type="button" class="app-btn-secondary admin-btn-compact" id="userDrawerCloseBtn">
+      <i class="fa-solid fa-xmark" style="margin-right:.3rem"></i>Close
+    </button>
+  </div>
+</aside>
+
+<style>
+.admin-role-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: .2rem .55rem;
+  border-radius: 99px;
+  font-size: .6875rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.admin-role-pill[data-role="superadmin"] { background:rgba(230,57,70,.12);color:#f87171;border-color:rgba(230,57,70,.25); }
+.admin-role-pill[data-role="admin"]      { background:rgba(96,165,250,.12);color:#60a5fa;border-color:rgba(96,165,250,.25); }
+.admin-role-pill[data-role="operator"]   { background:rgba(240,201,106,.12);color:var(--app-gold-bright);border-color:rgba(240,201,106,.25); }
+.admin-role-pill[data-role="viewer"]     { background:rgba(139,149,168,.1);color:var(--app-text-muted); }
+.admin-user-id {
+  font-family: var(--app-mono, ui-monospace, monospace);
+  font-size: .75rem;
+  font-weight: 600;
+  color: var(--app-text-muted);
+}
+.admin-user-cell {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-width: 0;
+}
+.admin-user-avatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--app-surface2);
+  border: 1px solid var(--app-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .6875rem;
+  font-weight: 700;
+  color: var(--app-text-muted);
+  flex-shrink: 0;
+}
+.admin-user-cell-text { min-width: 0; }
+.admin-user-cell-name {
+  display: flex;
+  align-items: center;
+  gap: .35rem;
+  flex-wrap: wrap;
+}
+.admin-user-you-pill { font-size: .5625rem !important; padding: .1rem .4rem !important; }
+.admin-user-cell-meta {
+  margin-top: .1rem;
+  font-size: .6875rem;
+  color: var(--app-text-faint);
+}
+.admin-user-created-date {
+  display: block;
+  font-size: .8125rem;
+  font-weight: 500;
+  color: var(--app-text);
+}
+.admin-user-created-time {
+  display: block;
+  font-size: .6875rem;
+  color: var(--app-text-faint);
+  font-variant-numeric: tabular-nums;
+}
+/* Stack drawers: only one visible — z-index tie-break */
+#createOperatorDrawer { z-index: 1002; }
+#editUserDrawer { z-index: 1003; }
+.adm-drawer-overlay.is-open { z-index: 1001; }
+</style>
+
+<script>
+(function () {
+  'use strict';
+
+  var overlay       = document.getElementById('userDrawerOverlay');
+  var createDrawer  = document.getElementById('createOperatorDrawer');
+  var editDrawer    = document.getElementById('editUserDrawer');
+  var title         = document.getElementById('drawerUserTitle');
+  var sub           = document.getElementById('drawerUserSub');
+  var roleForm      = document.getElementById('drawerRoleForm');
+  var roleSelect    = document.getElementById('drawerRoleSelect');
+  var pwForm        = document.getElementById('drawerPasswordForm');
+  var pwInput       = document.getElementById('drawerPasswordInput');
+  var toggleSec     = document.getElementById('drawerToggleSection');
+  var toggleForm    = document.getElementById('drawerToggleForm');
+  var toggleDesc    = document.getElementById('drawerToggleDesc');
+  var toggleBtn     = document.getElementById('drawerToggleBtn');
+  var createForm    = document.getElementById('createOperatorForm');
+
+  function closeAllDrawers() {
+    overlay.classList.remove('is-open');
+    createDrawer.classList.remove('is-open');
+    editDrawer.classList.remove('is-open');
+    setTimeout(function () {
+      createDrawer.hidden = true;
+      editDrawer.hidden = true;
+    }, 230);
+  }
+
+  function openCreateDrawer() {
+    editDrawer.classList.remove('is-open');
+    editDrawer.hidden = true;
+    if (createForm) {
+      createForm.reset();
+      var roleSel = document.getElementById('create_role');
+      if (roleSel && roleSel.options.length) roleSel.selectedIndex = 0;
+    }
+    createDrawer.hidden = false;
+    requestAnimationFrame(function () {
+      overlay.classList.add('is-open');
+      createDrawer.classList.add('is-open');
+      var u = document.getElementById('create_username');
+      if (u) u.focus();
+    });
+  }
+
+  function openEditDrawer(btn) {
+    createDrawer.classList.remove('is-open');
+    createDrawer.hidden = true;
+
+    var username  = btn.getAttribute('data-username');
+    var role      = btn.getAttribute('data-role');
+    var active    = btn.getAttribute('data-active') === '1';
+    var isSelf    = btn.getAttribute('data-is-self') === '1';
+    var urlRole   = btn.getAttribute('data-url-role');
+    var urlToggle = btn.getAttribute('data-url-toggle');
+    var urlPw     = btn.getAttribute('data-url-password');
+
+    title.textContent = username;
+    sub.textContent   = role.replace(/_/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
+
+    roleForm.action = urlRole;
+    if (roleSelect) {
+      for (var i = 0; i < roleSelect.options.length; i++) {
+        roleSelect.options[i].selected = roleSelect.options[i].value === role;
+      }
+    }
+
+    pwForm.action = urlPw;
+    pwInput.value = '';
+
+    toggleForm.action = urlToggle;
+    if (isSelf) {
+      toggleSec.style.display = 'none';
+    } else {
+      toggleSec.style.display = '';
+      if (active) {
+        toggleDesc.textContent = 'This account is active. Deactivating will immediately prevent login.';
+        toggleBtn.innerHTML = '<i class="fa-solid fa-lock" style="margin-right:.25rem"></i>Deactivate account';
+        toggleBtn.style.borderColor = 'rgba(248,113,113,.4)';
+        toggleBtn.style.color = '#fca5a5';
+      } else {
+        toggleDesc.textContent = 'This account is inactive. Activating restores login access.';
+        toggleBtn.innerHTML = '<i class="fa-solid fa-lock-open" style="margin-right:.25rem"></i>Activate account';
+        toggleBtn.style.borderColor = '';
+        toggleBtn.style.color = '';
+      }
+    }
+
+    editDrawer.hidden = false;
+    requestAnimationFrame(function () {
+      overlay.classList.add('is-open');
+      editDrawer.classList.add('is-open');
+    });
+  }
+
+  document.querySelectorAll('[data-open-user-drawer]').forEach(function (btn) {
+    btn.addEventListener('click', function () { openEditDrawer(btn); });
+  });
+
+  ['openCreateOperatorDrawer', 'openCreateOperatorDrawerTable', 'openCreateOperatorDrawerEmpty'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', openCreateDrawer);
+  });
+
+  overlay.addEventListener('click', closeAllDrawers);
+  document.getElementById('createDrawerClose').addEventListener('click', closeAllDrawers);
+  document.getElementById('createDrawerCloseBtn').addEventListener('click', closeAllDrawers);
+  document.getElementById('userDrawerClose').addEventListener('click', closeAllDrawers);
+  document.getElementById('userDrawerCloseBtn').addEventListener('click', closeAllDrawers);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (overlay.classList.contains('is-open')) closeAllDrawers();
+  });
+})();
+</script>
+{% endblock %}

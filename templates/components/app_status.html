@@ -1,0 +1,9 @@
+{% macro status_badge(status) %}
+{% if status == 'pending' %}
+<span class="app-badge-pending">Pending</span>
+{% elif status == 'approved' %}
+<span class="app-badge-approved">Approved</span>
+{% else %}
+<span class="app-badge-rejected">Rejected</span>
+{% endif %}
+{% endmacro %}

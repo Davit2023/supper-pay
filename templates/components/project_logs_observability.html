@@ -1,0 +1,211 @@
+{# Expects: logs (list), logs_monitor (dict from project_logs_monitoring) #}
+{% set lm = logs_monitor %}
+<div class="proj-logs-wrap">
+  <header class="proj-logs-hd">
+    <div>
+      <h2 class="proj-logs-hd-title">Observability</h2>
+      <p class="proj-logs-hd-sub">Grafana-style view of API traffic for keys on this project. Window: <strong>last {{ lm['window_hours'] }} hours</strong> (UTC).</p>
+    </div>
+    <span class="proj-logs-range-pill"><i class="fa-regular fa-clock"></i> {{ lm['window_hours'] }}h UTC</span>
+  </header>
+
+  <div class="proj-logs-stats">
+    <div class="proj-logs-stat">
+      <span class="proj-logs-stat-label">Requests</span>
+      <span class="proj-logs-stat-value">{{ "{:,}".format(lm['total_window']) }}</span>
+      <span class="proj-logs-stat-hint">in window</span>
+    </div>
+    <div class="proj-logs-stat proj-logs-stat--accent">
+      <span class="proj-logs-stat-label">Success rate</span>
+      <span class="proj-logs-stat-value">{{ lm['success_rate'] }}%</span>
+      <span class="proj-logs-stat-hint">2xx &amp; 3xx vs total</span>
+    </div>
+    <div class="proj-logs-stat{% if lm['errors_window'] > 0 %} proj-logs-stat--warn{% endif %}">
+      <span class="proj-logs-stat-label">Errors</span>
+      <span class="proj-logs-stat-value">{{ lm['errors_window'] }}</span>
+      <span class="proj-logs-stat-hint">HTTP ≥ 400</span>
+    </div>
+    <div class="proj-logs-stat">
+      <span class="proj-logs-stat-label">Avg latency</span>
+      <span class="proj-logs-stat-value">{{ lm['avg_latency_ms'] }}<span class="proj-logs-stat-unit">ms</span></span>
+      <span class="proj-logs-stat-hint">mean duration</span>
+    </div>
+  </div>
+
+  <div class="proj-logs-charts">
+    <div class="proj-logs-panel proj-logs-panel--span2">
+      <div class="proj-logs-panel-hd">
+        <span class="proj-logs-panel-title">Request rate</span>
+        <span class="proj-logs-panel-meta">count / hour</span>
+      </div>
+      <div id="chartLogRate" class="proj-logs-chart-el"></div>
+    </div>
+    <div class="proj-logs-panel">
+      <div class="proj-logs-panel-hd">
+        <span class="proj-logs-panel-title">Status codes</span>
+        <span class="proj-logs-panel-meta">distribution</span>
+      </div>
+      <div id="chartLogStatus" class="proj-logs-chart-el proj-logs-chart-el--status"></div>
+    </div>
+  </div>
+
+  <div class="proj-logs-panel proj-logs-panel--table">
+    <div class="proj-logs-panel-hd">
+      <span class="proj-logs-panel-title">Log explorer</span>
+      <span class="proj-logs-panel-meta">latest 200 events</span>
+    </div>
+    {% if logs %}
+    <div class="proj-logs-table-wrap">
+      <table class="proj-logs-table">
+        <thead>
+          <tr>
+            <th>Time (UTC)</th>
+            <th>Method</th>
+            <th>Path</th>
+            <th>Status</th>
+            <th>Latency</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in logs %}
+          <tr>
+            <td class="proj-logs-td-time">{{ row.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            <td class="proj-logs-td-mono"><span class="proj-logs-method">{{ row.method }}</span></td>
+            <td class="proj-logs-td-path" title="{{ row.path }}">{{ row.path }}</td>
+            <td>
+              {% if row.status_code >= 500 %}
+              <span class="proj-logs-badge proj-logs-badge--5">{{ row.status_code }}</span>
+              {% elif row.status_code >= 400 %}
+              <span class="proj-logs-badge proj-logs-badge--4">{{ row.status_code }}</span>
+              {% elif row.status_code >= 300 %}
+              <span class="proj-logs-badge proj-logs-badge--3">{{ row.status_code }}</span>
+              {% else %}
+              <span class="proj-logs-badge proj-logs-badge--2">{{ row.status_code }}</span>
+              {% endif %}
+            </td>
+            <td class="proj-logs-td-lat">{{ row.duration_ms }} ms</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="proj-logs-empty">No logged API traffic yet for this project’s keys.</p>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+(function () {
+  var ACCENT = '#e63946';
+  var OK = '#2dd4bf';
+  var WARN = '#fbbf24';
+  var BAD = '#f87171';
+  var BORDER = '#2d3a52';
+  var MUTED = '#8b95a8';
+  var TEXT = '#e8e4df';
+  var PANEL = '#151b2e';
+
+  var categories = {{ lm['chart_categories'] | tojson }};
+  var rateValues = {{ lm['chart_values'] | tojson }};
+  var statusItems = {{ lm['status_items'] | tojson }};
+
+  function statusColor(code) {
+    if (code >= 500) return BAD;
+    if (code >= 400) return WARN;
+    if (code >= 300) return '#60a5fa';
+    return OK;
+  }
+
+  var rateEl = document.getElementById('chartLogRate');
+  if (rateEl && typeof echarts !== 'undefined') {
+    var rateChart = echarts.init(rateEl, null, { renderer: 'svg' });
+    rateChart.setOption({
+      backgroundColor: 'transparent',
+      grid: { top: 28, right: 18, bottom: 28, left: 46 },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: PANEL,
+        borderColor: BORDER,
+        textStyle: { color: TEXT, fontSize: 12 },
+      },
+      xAxis: {
+        type: 'category',
+        data: categories,
+        axisLine: { lineStyle: { color: BORDER } },
+        axisTick: { show: false },
+        axisLabel: { color: MUTED, fontSize: 10, rotate: categories.length > 14 ? 35 : 0 },
+      },
+      yAxis: {
+        type: 'value',
+        minInterval: 1,
+        splitLine: { lineStyle: { color: BORDER, type: 'dashed' } },
+        axisLabel: { color: MUTED, fontSize: 10 },
+      },
+      series: [{
+        name: 'Requests',
+        type: 'line',
+        smooth: 0.2,
+        symbol: 'circle',
+        symbolSize: 5,
+        lineStyle: { color: ACCENT, width: 2 },
+        itemStyle: { color: ACCENT },
+        areaStyle: {
+          color: {
+            type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [
+              { offset: 0, color: 'rgba(230,57,70,0.35)' },
+              { offset: 1, color: 'rgba(230,57,70,0.02)' },
+            ],
+          },
+        },
+        data: rateValues,
+      }],
+    });
+    window.addEventListener('resize', function () { rateChart.resize(); });
+  }
+
+  var stEl = document.getElementById('chartLogStatus');
+  if (stEl && typeof echarts !== 'undefined') {
+    var stChart = echarts.init(stEl, null, { renderer: 'svg' });
+    var codes = statusItems.map(function (x) { return String(x.code); });
+    var counts = statusItems.map(function (x) { return x.count; });
+    var colors = statusItems.map(function (x) { return statusColor(x.code); });
+    if (!statusItems.length) {
+      stChart.setOption({
+        backgroundColor: 'transparent',
+        graphic: [{
+          type: 'text', left: 'center', top: 'middle',
+          style: { text: 'No data in window', fill: MUTED, fontSize: 12 },
+        }],
+      });
+    } else {
+      stChart.setOption({
+        backgroundColor: 'transparent',
+        grid: { top: 8, right: 24, bottom: 8, left: 8 },
+        tooltip: {
+          trigger: 'axis',
+          axisPointer: { type: 'shadow' },
+          backgroundColor: PANEL,
+          borderColor: BORDER,
+          textStyle: { color: TEXT, fontSize: 12 },
+        },
+        xAxis: { type: 'value', splitLine: { show: false }, axisLabel: { color: MUTED, fontSize: 10 } },
+        yAxis: {
+          type: 'category',
+          data: codes,
+          axisLine: { show: false },
+          axisTick: { show: false },
+          axisLabel: { color: TEXT, fontSize: 11, fontFamily: 'ui-monospace, monospace' },
+        },
+        series: [{
+          type: 'bar',
+          data: counts.map(function (v, i) { return { value: v, itemStyle: { color: colors[i], borderRadius: [0, 4, 4, 0] } }; }),
+          barWidth: '55%',
+        }],
+      });
+    }
+    window.addEventListener('resize', function () { stChart.resize(); });
+  }
+})();
+</script>

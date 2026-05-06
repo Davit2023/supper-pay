@@ -1,0 +1,253 @@
+{% extends "layouts/admin_console.html" %}
+{% block title %}Roles &amp; permissions — Bakong Pay{% endblock %}
+{% block admin_header_title %}Roles &amp; permissions{% endblock %}
+{% block content %}
+<div class="admin-page">
+
+  {# ── Page header ── #}
+  <div class="admin-page-hd">
+    <p class="admin-lead" style="margin:0">
+      Every operator is assigned one role. Roles define what actions they can perform.
+      <a href="{{ url_for('web.users_list') }}">← Back to operators</a>
+    </p>
+  </div>
+
+  {# ── Role cards — 4 across ── #}
+  <div class="admin-roles-grid">
+    {% set role_colors = {
+      'superadmin': '#e63946',
+      'admin':      '#60a5fa',
+      'operator':   '#f0c96a',
+      'viewer':     '#8b95a8'
+    } %}
+    {% for role in roles %}
+    <button
+      type="button"
+      class="admin-role-card"
+      style="--role-accent:{{ role_colors.get(role.key, '#8b95a8') }}"
+      data-open-role-drawer="{{ role.key }}"
+      data-role-name="{{ role.label }}"
+      data-role-desc="{{ role.desc }}"
+      data-role-perms="{{ role.permissions | tojson | e }}"
+      data-user-count="{{ role.user_count }}"
+    >
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:.875rem">
+        <div class="admin-role-icon" style="background:{{ role.icon_bg }};color:{{ role.icon_color }}">
+          <i class="{{ role.icon }}" aria-hidden="true"></i>
+        </div>
+        <span class="admin-role-card-users" style="border-color:rgba({{ {'superadmin':'230,57,70','admin':'96,165,250','operator':'240,201,106','viewer':'139,149,168'}.get(role.key,'139,149,168') }},.2);background:rgba({{ {'superadmin':'230,57,70','admin':'96,165,250','operator':'240,201,106','viewer':'139,149,168'}.get(role.key,'139,149,168') }},.08);color:{{ role_colors.get(role.key,'#8b95a8') }}">
+          <i class="fa-solid fa-user" style="font-size:.5rem"></i>
+          {{ role.user_count }}
+        </span>
+      </div>
+      <div class="admin-role-name">{{ role.label }}</div>
+      <div class="admin-role-desc" style="margin-top:.2rem;margin-bottom:.875rem">{{ role.desc }}</div>
+      <div class="admin-role-footer">
+        <span class="admin-role-perm-count">
+          <i class="fa-solid fa-lock-open" style="margin-right:.25rem;font-size:.6rem"></i>
+          {{ role.permissions | length }} permission{{ 's' if role.permissions | length != 1 else '' }}
+        </span>
+        <i class="fa-solid fa-chevron-right admin-role-chevron"></i>
+      </div>
+    </button>
+    {% endfor %}
+  </div>
+
+  {# ── Full permission matrix ── #}
+  <div class="admin-dt-surface">
+    <div class="admin-card-hd">
+      <div class="admin-card-hd-row">
+        <div>
+          <h2 class="admin-card-title">
+            <i class="fa-solid fa-table-cells" style="margin-right:.4rem;opacity:.55"></i>
+            Permission matrix
+          </h2>
+          <p class="admin-card-sub">Click a role column header to open the full permission detail drawer.</p>
+        </div>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse">
+        <thead>
+          <tr>
+            <th style="padding:.7rem 1.125rem;text-align:left;background:var(--app-bg-elevated);border-bottom:2px solid var(--app-border);font-size:.625rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--app-text-muted);white-space:nowrap;min-width:14rem">
+              Permission
+            </th>
+            {% for role in roles %}
+            <th
+              style="padding:.7rem 1.125rem;text-align:center;background:var(--app-bg-elevated);border-bottom:2px solid {{ role_colors.get(role.key, '#8b95a8') }};font-size:.6875rem;font-weight:700;color:{{ role_colors.get(role.key, '#8b95a8') }};white-space:nowrap;cursor:pointer;transition:background .12s"
+              onclick="openRoleDrawerByKey('{{ role.key }}')"
+              title="Open {{ role.label }} drawer"
+              onmouseover="this.style.background='var(--app-surface-hover)'"
+              onmouseout="this.style.background='var(--app-bg-elevated)'"
+            >
+              <i class="{{ role.icon }}" style="margin-right:.3rem;font-size:.6rem;opacity:.7"></i>
+              {{ role.label }}
+            </th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for perm in all_permissions %}
+          <tr>
+            <td style="padding:.65rem 1.125rem;border-bottom:1px solid rgba(30,45,69,.5);background:var(--app-surface);vertical-align:middle">
+              <span style="font-size:.8125rem;font-weight:600;color:var(--app-text)">{{ perm.label }}</span>
+              <span style="display:block;font-family:var(--app-mono,ui-monospace,monospace);font-size:.6875rem;color:var(--app-text-faint);margin-top:.05rem">{{ perm.key }}</span>
+            </td>
+            {% for role in roles %}
+            <td style="padding:.65rem 1.125rem;border-bottom:1px solid rgba(30,45,69,.5);background:var(--app-surface);text-align:center;vertical-align:middle">
+              {% if perm.key in role.permissions %}
+              <i class="fa-solid fa-circle-check" style="color:var(--app-success);font-size:.9375rem" aria-label="Granted"></i>
+              {% else %}
+              <i class="fa-regular fa-circle" style="color:var(--app-text-faint);font-size:.8125rem;opacity:.4" aria-label="Not granted"></i>
+              {% endif %}
+            </td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+{# ── Role detail drawer ── #}
+<div class="adm-drawer-overlay" id="roleDrawerOverlay"></div>
+<aside class="adm-drawer adm-drawer--wide" id="roleDrawer" aria-label="Role permissions" hidden>
+  <div class="adm-drawer-hd">
+    <div style="display:flex;align-items:center;gap:.75rem">
+      <div id="roleDrawerIconWrap" style="width:2.25rem;height:2.25rem;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:.9375rem;flex-shrink:0"></div>
+      <div>
+        <div class="adm-drawer-title" id="roleDrawerTitle">Role</div>
+        <div class="adm-drawer-sub" id="roleDrawerSub"></div>
+      </div>
+    </div>
+    <button type="button" class="adm-drawer-close" id="roleDrawerClose" aria-label="Close">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+  <div class="adm-drawer-body">
+
+    <div class="adm-drawer-section">
+      <div class="adm-drawer-section-title">
+        <i class="fa-solid fa-users" style="margin-right:.35rem"></i>Operators assigned
+      </div>
+      <p id="roleDrawerCount" style="font-size:.8125rem;color:var(--app-text-muted);margin:0"></p>
+      {% if can('manage_users') %}
+      <a href="{{ url_for('web.users_list') }}" style="margin-top:.5rem;display:inline-flex;align-items:center;gap:.3rem;font-size:.75rem;color:var(--app-accent);text-decoration:none">
+        <i class="fa-solid fa-arrow-right" style="font-size:.6rem"></i>Manage operators
+      </a>
+      {% endif %}
+    </div>
+
+    <div class="adm-drawer-section">
+      <div class="adm-drawer-section-title" style="margin-bottom:.75rem">
+        <i class="fa-solid fa-lock-open" style="margin-right:.35rem"></i>Permissions
+      </div>
+      <div class="adm-perm-matrix" id="roleDrawerMatrix"></div>
+    </div>
+
+  </div>
+  <div class="adm-drawer-ft">
+    <button type="button" class="app-btn-secondary admin-btn-compact" id="roleDrawerCloseBtn">
+      <i class="fa-solid fa-xmark" style="margin-right:.3rem"></i>Close
+    </button>
+  </div>
+</aside>
+
+<script>
+(function () {
+  'use strict';
+
+  var overlay  = document.getElementById('roleDrawerOverlay');
+  var drawer   = document.getElementById('roleDrawer');
+  var titleEl  = document.getElementById('roleDrawerTitle');
+  var subEl    = document.getElementById('roleDrawerSub');
+  var countEl  = document.getElementById('roleDrawerCount');
+  var matrix   = document.getElementById('roleDrawerMatrix');
+  var iconWrap = document.getElementById('roleDrawerIconWrap');
+
+  var allPerms = {{ all_permissions | tojson }};
+
+  var ROLE_META = {
+    superadmin: { icon: 'fa-solid fa-crown',            bg: 'rgba(230,57,70,.15)',  color: '#f87171' },
+    admin:      { icon: 'fa-solid fa-user-shield',      bg: 'rgba(96,165,250,.15)', color: '#60a5fa' },
+    operator:   { icon: 'fa-solid fa-screwdriver-wrench',bg: 'rgba(240,201,106,.15)',color: '#f0c96a' },
+    viewer:     { icon: 'fa-solid fa-eye',               bg: 'rgba(139,149,168,.12)',color: '#8b95a8' },
+  };
+
+  function buildMatrix(rolePerms) {
+    var html = '';
+    allPerms.forEach(function (p) {
+      var granted = rolePerms.indexOf(p.key) !== -1;
+      html += '<div class="adm-perm-row">'
+        + '<div class="adm-perm-info">'
+        + '<div class="adm-perm-name">' + p.label + '</div>'
+        + '<div class="adm-perm-key">' + p.key + '</div>'
+        + '</div>'
+        + '<span class="adm-perm-badge ' + (granted ? 'adm-perm-badge--yes' : 'adm-perm-badge--no') + '">'
+        + (granted
+          ? '<i class="fa-solid fa-circle-check"></i> Granted'
+          : '<i class="fa-regular fa-circle"></i> Not granted')
+        + '</span>'
+        + '</div>';
+    });
+    matrix.innerHTML = html;
+  }
+
+  function openDrawer(key) {
+    var btn = document.querySelector('[data-open-role-drawer="' + key + '"]');
+    if (!btn) return;
+    var name      = btn.getAttribute('data-role-name');
+    var desc      = btn.getAttribute('data-role-desc');
+    var permsRaw  = btn.getAttribute('data-role-perms');
+    var userCount = parseInt(btn.getAttribute('data-user-count') || '0', 10);
+    var perms;
+    try { perms = JSON.parse(permsRaw); } catch (e) { perms = []; }
+
+    var meta = ROLE_META[key] || ROLE_META.viewer;
+    iconWrap.style.background = meta.bg;
+    iconWrap.style.color      = meta.color;
+    iconWrap.innerHTML = '<i class="' + meta.icon + '"></i>';
+
+    titleEl.textContent = name;
+    subEl.textContent   = desc;
+    countEl.textContent = userCount + ' operator' + (userCount !== 1 ? 's' : '') + ' currently hold this role.';
+    buildMatrix(perms);
+
+    document.querySelectorAll('.admin-role-card').forEach(function (c) {
+      c.classList.toggle('is-selected', c.getAttribute('data-open-role-drawer') === key);
+    });
+
+    drawer.hidden = false;
+    requestAnimationFrame(function () {
+      overlay.classList.add('is-open');
+      drawer.classList.add('is-open');
+    });
+  }
+
+  window.openRoleDrawerByKey = openDrawer;
+
+  document.querySelectorAll('[data-open-role-drawer]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      openDrawer(btn.getAttribute('data-open-role-drawer'));
+    });
+  });
+
+  function closeDrawer() {
+    overlay.classList.remove('is-open');
+    drawer.classList.remove('is-open');
+    document.querySelectorAll('.admin-role-card').forEach(function (c) { c.classList.remove('is-selected'); });
+    setTimeout(function () { drawer.hidden = true; }, 230);
+  }
+
+  overlay.addEventListener('click', closeDrawer);
+  document.getElementById('roleDrawerClose').addEventListener('click', closeDrawer);
+  document.getElementById('roleDrawerCloseBtn').addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+  });
+})();
+</script>
+{% endblock %}

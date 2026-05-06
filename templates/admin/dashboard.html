@@ -1,0 +1,194 @@
+{% extends "layouts/admin_console.html" %}
+{% block title %}Overview — Bakong Pay{% endblock %}
+{% block admin_header_title %}Overview{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="admin-page">
+
+  <div class="admin-page-hd">
+    <div class="admin-page-hd-meta">
+      <p class="admin-lead" style="margin:0">
+        SaaS health for this deployment. Payment traffic uses API keys issued to approved client apps.
+        {% if can('view_payments') %}
+        <a href="{{ url_for('web.payments') }}">Open payments</a>
+        {% endif %}
+      </p>
+    </div>
+    {% if can('manage_api_keys') and stats is defined and stats.pending_apps > 0 %}
+    <div class="admin-page-hd-actions">
+      <a href="{{ url_for('web.apps_list', status='pending') }}" class="admin-alert" style="display:inline-flex;align-items:center;gap:0.5rem;padding:0.5rem 0.875rem;border-color:rgba(240,201,106,0.35);background:rgba(240,201,106,0.07);color:var(--app-gold-bright);text-decoration:none;border-radius:8px;font-size:0.8125rem;font-weight:600">
+        <i class="fa-solid fa-triangle-exclamation" style="font-size:0.75rem"></i>
+        {{ stats.pending_apps }} pending review{{ 's' if stats.pending_apps != 1 else '' }}
+      </a>
+    </div>
+    {% endif %}
+  </div>
+
+  {% if not db_enabled %}
+  <div class="admin-alert" style="border-color:rgba(240,201,106,0.35)">
+    <i class="fa-solid fa-circle-exclamation" style="margin-right:0.5rem;color:var(--app-gold-bright)"></i>
+    Database is not configured. Metrics and charts require <code>DATABASE_URL</code> / SQLAlchemy URI.
+  </div>
+  {% else %}
+
+  <div class="admin-stat-grid admin-stat-grid--full">
+    <div class="admin-stat">
+      <p class="admin-stat-label"><i class="fa-solid fa-key" style="margin-right:0.35rem;opacity:.6"></i>API keys · active</p>
+      <p class="admin-stat-value">{{ stats.api_keys_active }}</p>
+      <p class="admin-stat-meta">{{ stats.api_keys_revoked }} revoked</p>
+    </div>
+    <div class="admin-stat">
+      <p class="admin-stat-label"><i class="fa-solid fa-qrcode" style="margin-right:0.35rem;opacity:.6"></i>KHQR records</p>
+      <p class="admin-stat-value">{{ stats.khqr_count }}</p>
+      <p class="admin-stat-meta">Persisted payment rows</p>
+    </div>
+    <div class="admin-stat">
+      <p class="admin-stat-label"><i class="fa-solid fa-chart-bar" style="margin-right:0.35rem;opacity:.6"></i>Request logs</p>
+      <p class="admin-stat-value">{{ stats.request_logs }}</p>
+      <p class="admin-stat-meta">Total captured</p>
+    </div>
+    <div class="admin-stat">
+      <p class="admin-stat-label"><i class="fa-solid fa-globe" style="margin-right:0.35rem;opacity:.6"></i>CORS origins</p>
+      <p class="admin-stat-value">{{ stats.cors_origins }}</p>
+      <p class="admin-stat-meta">Allowlisted</p>
+    </div>
+    <div class="admin-stat">
+      <p class="admin-stat-label"><i class="fa-solid fa-ban" style="margin-right:0.35rem;opacity:.6"></i>IP blocks</p>
+      <p class="admin-stat-value">{{ stats.blocked_ips }}</p>
+      <p class="admin-stat-meta">Active rules</p>
+    </div>
+    <div class="admin-stat">
+      <p class="admin-stat-label"><i class="fa-solid fa-hourglass-half" style="margin-right:0.35rem;opacity:.6"></i>Pending reviews</p>
+      <p class="admin-stat-value">{{ stats.pending_apps }}</p>
+      <p class="admin-stat-meta">
+        {% if can('manage_api_keys') %}
+        <a href="{{ url_for('web.apps_list', status='pending') }}">Open queue</a>
+        {% else %}Awaiting operator{% endif %}
+      </p>
+    </div>
+  </div>
+
+  <div class="admin-charts-grid">
+    <div class="admin-chart-card">
+      <h2 class="admin-chart-title">HTTP requests (14 days)</h2>
+      <p class="admin-chart-sub">Logged requests per day (UTC).</p>
+      <div id="chart-logs" style="margin-top:0.75rem;height:17rem;width:100%"></div>
+    </div>
+    <div class="admin-chart-card">
+      <h2 class="admin-chart-title">Response status mix</h2>
+      <p class="admin-chart-sub">Share of status codes in the same window.</p>
+      <div id="chart-status" style="margin-top:0.75rem;height:17rem;width:100%"></div>
+    </div>
+    <div class="admin-chart-card admin-chart-card--wide">
+      <h2 class="admin-chart-title">KHQR records created (14 days)</h2>
+      <p class="admin-chart-sub">New payment rows from API or integrations.</p>
+      <div id="chart-khqr" style="margin-top:0.75rem;height:17rem;width:100%"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var charts = {{ charts | tojson }};
+      function baseTheme() {
+        return {
+          backgroundColor: "transparent",
+          color: ["#e63946", "#60a5fa", "#2dd4bf", "#f0c96a", "#8a94a6"],
+          textStyle: { color: "#8a94a6", fontFamily: "DM Sans, ui-sans-serif, system-ui, sans-serif" },
+        };
+      }
+      function axisStyle() {
+        return {
+          axisLine: { lineStyle: { color: "#2a3d5a" } },
+          axisLabel: { color: "#8a94a6" },
+          splitLine: { lineStyle: { color: "rgba(42, 61, 90, 0.35)" } },
+        };
+      }
+      function whenReady(fn) {
+        if (typeof echarts !== "undefined") return fn();
+        var t = setInterval(function () {
+          if (typeof echarts !== "undefined") { clearInterval(t); fn(); }
+        }, 30);
+      }
+      whenReady(function () {
+        var elLog = document.getElementById("chart-logs");
+        if (elLog && charts.logs_by_day && charts.logs_by_day.labels.length) {
+          var c1 = echarts.init(elLog);
+          c1.setOption({
+            ...baseTheme(),
+            tooltip: { trigger: "axis" },
+            grid: { left: "3%", right: "4%", bottom: "3%", containLabel: true },
+            xAxis: { type: "category", boundaryGap: false, data: charts.logs_by_day.labels, ...axisStyle() },
+            yAxis: { type: "value", minInterval: 1, ...axisStyle() },
+            series: [{ name: "Requests", type: "line", smooth: true, areaStyle: { opacity: 0.12 }, lineStyle: { width: 2 }, data: charts.logs_by_day.values }],
+          });
+          window.addEventListener("resize", function () { c1.resize(); });
+        }
+        var elSt = document.getElementById("chart-status");
+        if (elSt && charts.status_mix && charts.status_mix.items.length) {
+          var c2 = echarts.init(elSt);
+          c2.setOption({
+            ...baseTheme(),
+            tooltip: { trigger: "item" },
+            series: [{
+              name: "Status", type: "pie", radius: ["42%", "70%"], avoidLabelOverlap: true,
+              itemStyle: { borderRadius: 6, borderColor: "#111827", borderWidth: 2 },
+              label: { color: "#f0ede8", formatter: "{b}: {c} ({d}%)" },
+              data: charts.status_mix.items,
+            }],
+          });
+          window.addEventListener("resize", function () { c2.resize(); });
+        }
+        var elK = document.getElementById("chart-khqr");
+        if (elK && charts.khqr_by_day && charts.khqr_by_day.labels.length) {
+          var c3 = echarts.init(elK);
+          c3.setOption({
+            ...baseTheme(),
+            tooltip: { trigger: "axis" },
+            grid: { left: "3%", right: "4%", bottom: "3%", containLabel: true },
+            xAxis: { type: "category", data: charts.khqr_by_day.labels, ...axisStyle() },
+            yAxis: { type: "value", minInterval: 1, ...axisStyle() },
+            series: [{
+              name: "KHQR", type: "bar", barMaxWidth: 36, data: charts.khqr_by_day.values,
+              itemStyle: { borderRadius: [6, 6, 0, 0], color: "#60a5fa" },
+            }],
+          });
+          window.addEventListener("resize", function () { c3.resize(); });
+        }
+      });
+    })();
+  </script>
+  {% endif %}
+
+  <div class="admin-card admin-card-bd">
+    <div class="admin-section-hd" style="margin-bottom:0.875rem">
+      <h2 class="admin-section-title">
+        <span class="admin-section-icon"><i class="fa-solid fa-bolt" aria-hidden="true"></i></span>
+        Quick actions
+      </h2>
+    </div>
+    <div class="admin-quicklinks">
+      {% if can('view_payments') %}
+      <a href="{{ url_for('web.payments') }}"><i class="fa-solid fa-credit-card" style="margin-right:0.35rem;opacity:.7"></i>Payments</a>
+      {% endif %}
+      {% if can('manage_api_keys') %}
+      <a href="{{ url_for('web.apps_list') }}"><i class="fa-solid fa-puzzle-piece" style="margin-right:0.35rem;opacity:.7"></i>API providers &amp; apps</a>
+      {% endif %}
+      {% if can('manage_users') %}
+      <a href="{{ url_for('web.developers_list', status='pending') }}"><i class="fa-solid fa-user-clock" style="margin-right:0.35rem;opacity:.7"></i>Pending developers</a>
+      {% endif %}
+      {% if can('manage_security') %}
+      <a href="{{ url_for('web.security') }}"><i class="fa-solid fa-shield-halved" style="margin-right:0.35rem;opacity:.7"></i>CORS &amp; IP</a>
+      {% endif %}
+      {% if can('view_logs') %}
+      <a href="{{ url_for('web.logs') }}"><i class="fa-solid fa-clipboard-list" style="margin-right:0.35rem;opacity:.7"></i>Audit logs</a>
+      {% endif %}
+      {% if can('manage_users') %}
+      <a href="{{ url_for('web.users_list') }}"><i class="fa-solid fa-user-shield" style="margin-right:0.35rem;opacity:.7"></i>Operator team</a>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

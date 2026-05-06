@@ -1,0 +1,96 @@
+{% extends "layouts/admin_console.html" %}
+{% block title %}Payments — Bakong Pay{% endblock %}
+{% block admin_header_title %}Payments{% endblock %}
+{% block content %}
+<div class="admin-page">
+  <div>
+    <h1 class="admin-h1">Payment activity</h1>
+    <p class="admin-lead">
+      Inspect saved KHQR rows and refresh status from the provider. New QR payloads are created via the authenticated API
+      <code>POST /api/v1/qr</code> using a key from an approved app.
+      {% if can('manage_api_keys') %}
+      <a href="{{ url_for('web.apps_list') }}">API providers &amp; apps</a>
+      {% endif %}
+    </p>
+  </div>
+
+  <div class="admin-card admin-card-bd max-w-3xl">
+    <h2 class="admin-card-title">Last lookup</h2>
+    {% set lk = session.get('last_lookup') %}
+    {% if lk %}
+    <p class="admin-stat-label" style="margin-top: 1rem">MD5</p>
+    <code class="mt-1 block break-all rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] px-2 py-2 font-mono text-xs" style="color: var(--app-info)">{{ lk.md5 }}</code>
+    <p class="admin-stat-label" style="margin-top: 1rem">Status</p>
+    <pre class="mt-2 max-h-48 overflow-auto rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] p-3 font-mono text-xs" style="color: var(--app-text)">{{ lk.status | tojson(indent=2) }}</pre>
+    <p class="admin-stat-label" style="margin-top: 1rem">Payment</p>
+    <pre class="mt-2 max-h-48 overflow-auto rounded-lg border border-[var(--app-border)] bg-[var(--app-bg)] p-3 font-mono text-xs" style="color: var(--app-text)">{{ lk.info | tojson(indent=2) }}</pre>
+    {% else %}
+    <p class="admin-lead" style="margin-top: 0.75rem; margin-bottom: 0">
+      {% if can('refresh_payments') %}Use <strong>Refresh</strong> on a row below to pull the latest payload.{% else %}Ask an operator to refresh a row.{% endif %}
+    </p>
+    {% endif %}
+  </div>
+
+  {% if db_enabled %}
+  <div class="admin-card">
+    <div class="admin-card-hd">
+      <h2 class="admin-card-title">Recent database rows</h2>
+      <p class="admin-card-sub">Newest KHQR records first.</p>
+    </div>
+    {% if recent_payments %}
+    <table class="admin-dt display nowrap" style="width: 100%">
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>MD5</th>
+          <th>Merchant</th>
+          <th>Amount</th>
+          <th>Source</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in recent_payments %}
+        <tr>
+          <td data-order="{{ p.created_at.isoformat() }}">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td><span class="font-mono text-xs" style="color: var(--app-info)" title="{{ p.md5 }}">{{ p.md5[:16] }}…</span></td>
+          <td>{{ p.merchant_name }}</td>
+          <td data-order="{{ p.amount|string }}">{{ p.amount }} {{ p.currency }}</td>
+          <td>{{ p.source }}</td>
+          <td class="text-end">
+            {% if can('refresh_payments') %}
+            <form method="post" action="{{ url_for('web.payment_refresh', md5=p.md5) }}" class="inline">
+              <button type="submit" class="app-btn-secondary text-xs" style="padding: 0.25rem 0.5rem">Refresh</button>
+            </form>
+            {% else %}
+            —
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p class="admin-card-bd admin-lead" style="margin: 0">No rows yet.</p>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <div class="admin-card admin-card-bd">
+    <h2 class="admin-card-title">Authenticated HTTP API</h2>
+    <p class="admin-lead">
+      {% if can('manage_api_keys') %}Use a secret key from <a href="{{ url_for('web.apps_list') }}">approved applications</a>.{% else %}Use an API key tied to an approved app.{% endif %}
+      Header: <code>X-API-Key</code> or HTTP Basic (secret as username).
+    </p>
+    {% if can('manage_security') %}
+    <p class="admin-lead">Browser clients need an origin allowlisted under <a href="{{ url_for('web.security') }}">CORS &amp; IP policy</a>.</p>
+    {% endif %}
+    <ul class="admin-lead mt-2 list-inside list-disc space-y-1" style="margin-bottom: 0">
+      <li><code>POST /api/v1/qr</code> — requires app API key.</li>
+      <li><code>GET /api/v1/payments/&lt;md5&gt;/status</code> · <code>GET /api/v1/payments/&lt;md5&gt;</code></li>
+      <li><code>GET /api/v1/health</code> — no key; IP allowlist exempt.</li>
+      <li>App self-registration via public API is disabled; use the developer portal after account approval.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

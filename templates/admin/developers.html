@@ -1,0 +1,97 @@
+{% extends "layouts/admin_console.html" %}
+{% block title %}Developer users — Bakong Pay{% endblock %}
+{% block admin_header_title %}Developer users{% endblock %}
+{% block content %}
+<div class="admin-page">
+
+  <div class="admin-page-hd">
+    <div class="admin-page-hd-meta">
+      <p class="admin-lead" style="margin:0">
+        Approve or reject SaaS developer accounts. Only <strong>approved</strong> users can submit app projects and request API keys.
+        <a href="{{ url_for('web.apps_list') }}">Manage applications &amp; keys →</a>
+      </p>
+    </div>
+    <div class="admin-page-hd-actions">
+      <div class="admin-filters-bar" role="tablist" aria-label="Filter by status">
+        <a href="{{ url_for('web.developers_list') }}" role="tab" class="admin-filter {% if not status_filter %}is-active{% endif %}">All</a>
+        <a href="{{ url_for('web.developers_list', status='pending') }}" role="tab" class="admin-filter {% if status_filter == 'pending' %}is-active{% endif %}">Pending</a>
+        <a href="{{ url_for('web.developers_list', status='approved') }}" role="tab" class="admin-filter {% if status_filter == 'approved' %}is-active{% endif %}">Approved</a>
+        <a href="{{ url_for('web.developers_list', status='rejected') }}" role="tab" class="admin-filter {% if status_filter == 'rejected' %}is-active{% endif %}">Rejected</a>
+      </div>
+    </div>
+  </div>
+
+  {% if developers %}
+  <div class="admin-dt-surface">
+    <div class="admin-card-hd">
+      <div class="admin-card-hd-row">
+        <div>
+          <h2 class="admin-card-title">Accounts</h2>
+          <p class="admin-card-sub">Approve to grant portal access; rejected note is shown to the developer.</p>
+        </div>
+      </div>
+    </div>
+    <table class="admin-dt display nowrap" style="width:100%">
+      <thead>
+        <tr>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Status</th>
+          <th>Note</th>
+          <th>Registered</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in developers %}
+        <tr>
+          <td data-order="{{ d.username }}">
+            <strong>{{ d.username }}</strong>
+          </td>
+          <td>{{ d.email or "—" }}</td>
+          <td>
+            {% if d.account_approval_status == 'pending' %}
+            <span class="admin-pill-warn">Pending</span>
+            {% elif d.account_approval_status == 'approved' %}
+            <span class="admin-pill-ok">Approved</span>
+            {% else %}
+            <span class="admin-pill-bad">Rejected</span>
+            {% endif %}
+          </td>
+          <td class="admin-td-ellipsis" title="{{ d.account_review_note or '' }}">{{ d.account_review_note or "—" }}</td>
+          <td data-order="{{ d.created_at.isoformat() }}">{{ d.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+          <td>
+            <div class="admin-dev-actions">
+              {% if d.account_approval_status != 'approved' %}
+              <form method="post" action="{{ url_for('web.developers_approve', user_id=d.id) }}" class="admin-dev-approve-form">
+                <button type="submit" class="app-btn-primary admin-btn-compact" style="width:auto">
+                  <i class="fa-solid fa-circle-check" style="margin-right:0.3rem"></i>Approve
+                </button>
+              </form>
+              {% endif %}
+              {% if d.account_approval_status != 'rejected' %}
+              <form method="post" action="{{ url_for('web.developers_reject', user_id=d.id) }}" class="admin-dev-reject-form">
+                <input type="text" name="review_note" placeholder="Rejection note…" class="admin-input" />
+                <button type="submit" class="app-btn-secondary admin-btn-compact" style="border-color:rgba(230,57,70,.4);color:#fca5a5;width:auto">
+                  <i class="fa-solid fa-circle-xmark" style="margin-right:0.3rem"></i>Reject
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="admin-card admin-card-bd">
+    <p class="admin-lead" style="margin:0;text-align:center">
+      <i class="fa-solid fa-users-slash" style="margin-right:0.5rem;opacity:.5"></i>
+      No developer accounts match this filter.
+    </p>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

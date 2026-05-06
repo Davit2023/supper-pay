@@ -1,0 +1,36 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Bakong Pay — Developer platform{% endblock %}
+{% block auth_inner_class %} auth-inner--full{% endblock %}
+{% block content %}
+{% from "components/brand.html" import logo_mark %}
+<div class="auth-card">
+  <div class="auth-logo">
+    <div class="auth-logo-mark">{{ logo_mark("h-10 w-10 rounded-[10px]", "h-6 w-6") }}</div>
+    <div>
+      <div class="auth-title" style="margin-bottom: 0">Bakong Pay</div>
+      <div class="auth-sub" style="margin-top: 2px">Developer portal · Payments integration</div>
+    </div>
+  </div>
+
+  <p class="auth-sub" style="margin-bottom: 20px">
+    Create an account, get operator approval, then register projects for API keys and payment configuration.
+  </p>
+
+  <ol style="margin: 0 0 20px; padding-left: 18px; font-size: 13px; color: var(--app-text-muted); line-height: 1.6">
+    <li style="margin-bottom: 6px"><span style="color: var(--app-accent); font-weight: 600">1.</span> Sign up and sign in</li>
+    <li style="margin-bottom: 6px"><span style="color: var(--app-accent); font-weight: 600">2.</span> Operator approves your account</li>
+    <li style="margin-bottom: 6px"><span style="color: var(--app-accent); font-weight: 600">3.</span> Submit projects (site origins) for API access</li>
+    <li><span style="color: var(--app-accent); font-weight: 600">4.</span> Configure Bakong defaults, optional API token, and review security from each project</li>
+  </ol>
+
+  <a href="{{ url_for('web.developer_login') }}" class="app-btn-primary" style="margin-bottom: 10px; text-decoration: none">Sign in</a>
+  <a href="{{ url_for('web.register_account') }}" class="app-btn-secondary w-full" style="margin-top: 10px; text-decoration: none">Create developer account</a>
+
+  <div class="auth-divider">or</div>
+
+  <p style="text-align: center; font-size: 12px; color: var(--app-text-muted)">
+    Platform operators:
+    <a href="{{ url_for('web.admin_login') }}" class="auth-link">Admin console</a>
+  </p>
+</div>
+{% endblock %}

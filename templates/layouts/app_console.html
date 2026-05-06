@@ -1,0 +1,28 @@
+{# Project detail/settings: same portal shell; project links live in the main sidebar via sidebar_project_nav. #}
+{% extends "layouts/app_portal.html" %}
+
+{% block sidebar_project_nav %}
+  <a
+    href="{{ url_for('web.developer_projects_list') }}"
+    class="portal-nav-item"
+  >
+    <i class="fa-solid fa-arrow-left-long portal-nav-icon"></i>
+    <span class="portal-nav-label">All projects</span>
+  </a>
+  {% block project_sidebar_links %}
+    {% include "app/_console_project_sidebar.html" %}
+  {% endblock %}
+{% endblock %}
+
+{% block content %}
+<div class="portal-console-page">
+  <nav class="portal-console-breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('web.developer_projects_list') }}">Projects</a>
+    <span class="portal-console-breadcrumb-sep" aria-hidden="true">/</span>
+    <span class="portal-console-breadcrumb-current" title="{{ app.app_name }}">{{ app.app_name }}</span>
+  </nav>
+  <div class="portal-console-page-inner">
+    {% block console_content %}{% endblock %}
+  </div>
+</div>
+{% endblock %}

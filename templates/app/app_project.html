@@ -1,0 +1,124 @@
+{% extends "layouts/app_console.html" %}
+{% block project_sidebar_links %}
+{% set nav_active = 'overview' %}
+{% include "app/_console_project_sidebar.html" %}
+{% endblock %}
+{% block title %}{{ app.app_name }} — Bakong Pay{% endblock %}
+{% block page_title %}{{ app.app_name }}{% endblock %}
+{% from "components/app_status.html" import status_badge %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+{% endblock %}
+
+{% block console_content %}
+<div class="proj-console-stack">
+
+  {% if app.status == 'pending' %}
+  <div class="dash-alert dash-alert--warn">
+    <i class="fa-solid fa-clock-rotate-left"></i>
+    <div>
+      <strong>Awaiting admin approval</strong>
+      <span>This project is under review. API keys will be issued once an administrator approves it.</span>
+    </div>
+  </div>
+  {% elif app.status == 'rejected' %}
+  <div class="dash-alert dash-alert--danger">
+    <i class="fa-solid fa-circle-xmark"></i>
+    <div>
+      <strong>Project not approved</strong>
+      <span>{% if app.review_note %}{{ app.review_note }}{% else %}Contact your platform operator for more details.{% endif %}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="app-card proj-console-hero">
+    <div class="proj-console-hero-row">
+      <div class="proj-console-hero-text">
+        <h1 class="proj-console-hero-title">{{ app.app_name }}</h1>
+        <p class="proj-console-hero-origin">{{ app.site_origin }}</p>
+        <p class="proj-console-hero-desc auth-sub">{{ app.description }}</p>
+      </div>
+      <div class="proj-console-hero-badge">{{ status_badge(app.status) }}</div>
+    </div>
+  </div>
+
+  <div class="app-card dash-chart-card proj-overview-chart-card">
+    <div class="dash-card-hd">
+      <div>
+        <div class="dash-card-title">API request activity</div>
+        <div class="dash-card-sub">Logged requests for this project — last 7 days (UTC)</div>
+      </div>
+    </div>
+    <div id="chartProjectOverview" style="height:220px;width:100%"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var ACCENT  = '#e63946';
+  var BORDER  = '#1e2d45';
+  var MUTED   = '#5a6478';
+  var TEXT    = '#f0ede8';
+  var SURFACE = '#1a2235';
+
+  {# dict.values is the built-in method — use ['values'] or tojson breaks #}
+  var displayLabels = {{ project_chart['display_labels'] | tojson }};
+  var values = {{ project_chart['values'] | tojson }};
+
+  var el = document.getElementById('chartProjectOverview');
+  if (!el || typeof echarts === 'undefined') return;
+
+  var chart = echarts.init(el, null, { renderer: 'svg' });
+  chart.setOption({
+    backgroundColor: 'transparent',
+    grid: { top: 16, right: 16, bottom: 36, left: 44 },
+    tooltip: {
+      trigger: 'axis',
+      backgroundColor: SURFACE,
+      borderColor: BORDER,
+      textStyle: { color: TEXT, fontSize: 12 },
+      formatter: function (p) {
+        return p[0].name + '<br/><b>' + p[0].value + '</b> requests';
+      }
+    },
+    xAxis: {
+      type: 'category',
+      data: displayLabels,
+      axisLine: { lineStyle: { color: BORDER } },
+      axisTick: { show: false },
+      axisLabel: { color: MUTED, fontSize: 11 },
+      splitLine: { show: false }
+    },
+    yAxis: {
+      type: 'value',
+      minInterval: 1,
+      axisLine: { show: false },
+      axisTick: { show: false },
+      axisLabel: { color: MUTED, fontSize: 11 },
+      splitLine: { lineStyle: { color: BORDER, type: 'dashed' } }
+    },
+    series: [{
+      data: values,
+      type: 'line',
+      smooth: 0.35,
+      symbol: 'circle',
+      symbolSize: 6,
+      lineStyle: { color: ACCENT, width: 2.5 },
+      itemStyle: { color: ACCENT, borderColor: SURFACE, borderWidth: 2 },
+      areaStyle: {
+        color: {
+          type: 'linear',
+          x: 0, y: 0, x2: 0, y2: 1,
+          colorStops: [
+            { offset: 0, color: 'rgba(230,57,70,0.28)' },
+            { offset: 1, color: 'rgba(230,57,70,0.02)' }
+          ]
+        }
+      }
+    }]
+  });
+  window.addEventListener('resize', function () { chart.resize(); });
+})();
+</script>
+{% endblock %}

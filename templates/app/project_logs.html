@@ -1,0 +1,15 @@
+{% extends "layouts/app_console.html" %}
+{% block project_sidebar_links %}
+{% set nav_active = 'logs' %}
+{% include "app/_console_project_sidebar.html" %}
+{% endblock %}
+{% block title %}API logs — {{ app.app_name }}{% endblock %}
+{% block page_title %}API logs{% endblock %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+{% endblock %}
+
+{% block console_content %}
+{% include "components/project_logs_observability.html" %}
+{% endblock %}

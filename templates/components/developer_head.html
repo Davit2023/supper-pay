@@ -1,0 +1,46 @@
+<link rel="stylesheet" href="{{ url_for('static', filename='css/theme-app.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='vendor/sweetalert2/sweetalert2.min.css') }}" />
+<script src="{{ url_for('static', filename='vendor/sweetalert2/sweetalert2.min.js') }}"></script>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ["DM Sans", "ui-sans-serif", "system-ui", "sans-serif"],
+          mono: ["Space Mono", "ui-monospace", "monospace"],
+        },
+        colors: {
+          brand: {
+            400: "#f87171",
+            500: "#e63946",
+            600: "#c8323f",
+          },
+        },
+      },
+    },
+  };
+</script>
+<script>
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-copy-target]");
+    if (!btn || !navigator.clipboard) return;
+    var id = btn.getAttribute("data-copy-target");
+    var el = document.getElementById(id);
+    if (!el) return;
+    var text = el.textContent.trim();
+    navigator.clipboard.writeText(text).then(function () {
+      var lab = btn.textContent;
+      btn.textContent = "Copied!";
+      btn.disabled = true;
+      setTimeout(function () {
+        btn.textContent = lab;
+        btn.disabled = false;
+      }, 1600);
+    });
+  });
+</script>

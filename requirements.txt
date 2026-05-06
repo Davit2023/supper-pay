@@ -1,0 +1,9 @@
+# Prefer: uv sync (see pyproject.toml)
+bakong-khqr==0.5.7
+flask>=3.0,<4
+flask-sqlalchemy>=3.1,<4
+pillow>=11.0,<12
+psycopg[binary]>=3.2,<4
+python-dotenv>=1.0,<2
+qrcode>=8.0,<9
+werkzeug>=3.0,<4

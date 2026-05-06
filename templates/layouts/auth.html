@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-dark-orange h-full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Bakong Pay{% endblock %}</title>
+    {% include "components/developer_head.html" %}
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body class="min-h-full antialiased">
+    <div class="auth-wrap">
+      <div class="auth-inner{% block auth_inner_class %}{% endblock %}">
+        {% include "components/flash_messages.html" %}
+        {% block content %}{% endblock %}
+      </div>
+    </div>
+  </body>
+</html>

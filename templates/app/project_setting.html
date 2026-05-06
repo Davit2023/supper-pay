@@ -1,0 +1,181 @@
+{% extends "layouts/app_console.html" %}
+{% block project_sidebar_links %}
+{% set nav_active = 'settings' %}
+{% include "app/_console_project_sidebar.html" %}
+{% endblock %}
+{% block title %}Config &amp; security — {{ app.app_name }}{% endblock %}
+{% block page_title %}Config &amp; security{% endblock %}
+{% from "components/forms.html" import field_class, btn_primary, btn_secondary %}
+
+{% set st = settings_tab|default('general') %}
+
+{% block console_content %}
+<div class="proj-console-stack proj-settings-page">
+  {% if app.archived_by_developer %}
+  <div class="dash-alert dash-alert--warn proj-settings-archived-banner">
+    <i class="fa-solid fa-circle-pause"></i>
+    <div>
+      <strong>Project disabled</strong>
+      <span>API access is off and keys were revoked. Use <strong>Danger zone</strong> to re-enable, then rotate an API key under <strong>API &amp; integrate</strong>.</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <nav class="proj-settings-tabs" aria-label="Settings sections">
+    <a
+      href="{{ url_for('web.developer_app_settings', app_id=app.id, tab='general') }}"
+      class="proj-settings-tab {% if st == 'general' %}is-active{% endif %}"
+    >General</a>
+    {% if app.status == 'approved' %}
+    <a
+      href="{{ url_for('web.developer_app_settings', app_id=app.id, tab='gateway') }}"
+      class="proj-settings-tab {% if st == 'gateway' %}is-active{% endif %}"
+    >Gateway</a>
+    {% endif %}
+    <a
+      href="{{ url_for('web.developer_app_settings', app_id=app.id, tab='security') }}"
+      class="proj-settings-tab {% if st == 'security' %}is-active{% endif %}"
+    >Security</a>
+    <a
+      href="{{ url_for('web.developer_app_settings', app_id=app.id, tab='danger') }}"
+      class="proj-settings-tab proj-settings-tab--danger {% if st == 'danger' %}is-active{% endif %}"
+    >Danger zone</a>
+  </nav>
+
+  {% if st == 'general' %}
+  <form method="post" action="{{ url_for('web.developer_app_settings', app_id=app.id, tab='general') }}" class="proj-settings-form proj-settings-panel">
+    <div class="app-card proj-settings-card">
+      <h2 class="proj-console-card-title">Project</h2>
+      {% if app.status == 'pending' %}
+      <div class="form-group">
+        <label class="form-label" for="site_url">Site URL (origin)</label>
+        <input id="site_url" name="site_url" type="text" required value="{{ app.site_origin }}" class="{{ field_class() }}" />
+        <p class="form-hint">Must match the browser origin used with the API. Operators allowlist this for CORS.</p>
+      </div>
+      {% else %}
+      <p class="auth-sub" style="margin: 0 0 8px"><strong style="color: var(--app-text)">Site origin</strong> (read-only after review)</p>
+      <p style="margin: 0; font-family: var(--app-mono); font-size: 12px; color: var(--app-info)">{{ app.site_origin }}</p>
+      {% endif %}
+      <div class="form-group">
+        <label class="form-label" for="app_name">Project name</label>
+        <input id="app_name" name="app_name" required minlength="2" maxlength="128" value="{{ app.app_name }}" class="{{ field_class() }}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="description">Description</label>
+        <textarea id="description" name="description" rows="4" maxlength="4000" class="{{ field_class() }}" style="min-height: 88px; resize: vertical">{{ app.description }}</textarea>
+      </div>
+    </div>
+
+    <div class="app-card proj-settings-card">
+      <h2 class="proj-console-card-title">Bakong defaults (API)</h2>
+      <p class="auth-sub" style="margin-top: 0">Used when <code class="proj-console-code">POST /api/v1/qr</code> omits these fields. You can still override per request.</p>
+      <div class="form-group">
+        <label class="form-label" for="default_bank_account">Default bank account</label>
+        <input id="default_bank_account" name="default_bank_account" type="text" value="{{ app.default_bank_account or '' }}" class="{{ field_class() }}" placeholder="e.g. Bakong account number" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="default_merchant_name">Default merchant name</label>
+        <input id="default_merchant_name" name="default_merchant_name" type="text" value="{{ app.default_merchant_name or '' }}" class="{{ field_class() }}" />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="default_merchant_city">Default merchant city</label>
+        <input id="default_merchant_city" name="default_merchant_city" type="text" value="{{ app.default_merchant_city or '' }}" class="{{ field_class() }}" />
+      </div>
+    </div>
+
+    <button type="submit" class="{{ btn_primary() }} proj-settings-submit">Save project settings</button>
+  </form>
+  {% endif %}
+
+  {% if st == 'gateway' and app.status == 'approved' %}
+  <form method="post" action="{{ url_for('web.developer_app_gateway', app_id=app.id) }}" class="proj-settings-form proj-settings-panel">
+    <div class="app-card proj-settings-card">
+      <h2 class="proj-console-card-title">Bakong payment gateway</h2>
+      <p class="auth-sub" style="margin-top: 0">Required to run KHQR / Bakong payment flows with <strong>your</strong> NBC credentials. Use the merchant email you registered with (e.g. Gmail), your Bakong merchant ID, and the API token issued by NBC.</p>
+
+      <div class="form-group">
+        <label class="form-label" for="merchant_email">Merchant email <span style="color: var(--app-accent)">*</span></label>
+        <input id="merchant_email" name="merchant_email" type="email" required maxlength="255" value="{{ app.merchant_email or '' }}" class="{{ field_class() }}" placeholder="you@gmail.com" autocomplete="email" />
+        <p class="form-hint">Gmail or business email tied to your Bakong / merchant registration.</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="bakong_merchant_id">Bakong merchant ID <span style="color: var(--app-accent)">*</span></label>
+        <input id="bakong_merchant_id" name="bakong_merchant_id" type="text" required maxlength="255" value="{{ app.bakong_merchant_id or '' }}" class="{{ field_class() }}" placeholder="Merchant ID from NBC / Bakong" />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="bakong_token_gateway">Bakong API token <span style="color: var(--app-accent)">*</span></label>
+        <input id="bakong_token_gateway" name="bakong_token_gateway" type="password" autocomplete="new-password" class="{{ field_class() }}" placeholder="{% if app.bakong_token_override %}Leave blank to keep saved token{% else %}Paste NBC token{% endif %}" />
+        <p class="form-hint">{% if app.bakong_token_override %}A token is already stored. Enter a new value to replace it.{% else %}Paste the token from NBC. Without it, the server must provide <code class="proj-console-code">BAKONG_TOKEN</code> instead.{% endif %}</p>
+      </div>
+
+      <label class="form-hint" style="display: flex; align-items: center; gap: 8px; cursor: pointer">
+        <input type="checkbox" name="remove_bakong_token_gateway" value="1" />
+        Remove saved Bakong token (use platform <code class="proj-console-code">BAKONG_TOKEN</code> only)
+      </label>
+    </div>
+
+    <button type="submit" class="{{ btn_primary() }} proj-settings-submit">Save gateway credentials</button>
+  </form>
+  {% endif %}
+
+  {% if st == 'security' %}
+  <div class="app-card proj-settings-card proj-settings-panel">
+    <h2 class="proj-console-card-title">Security &amp; CORS</h2>
+    <ul class="proj-console-list">
+      <li>Never expose API keys in front-end code; call your backend, which adds <code class="proj-console-code">X-API-Key</code>.</li>
+      <li>Browser calls to <code class="proj-console-code">/api/v1</code> require your origin <strong style="color: var(--app-text)">{{ app.site_origin }}</strong> to be allowlisted by an operator under Admin → CORS &amp; IP policy.</li>
+      <li>Server-to-server requests do not need CORS; they still require a valid key and are subject to IP block rules on the platform.</li>
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if st == 'danger' %}
+  <div class="proj-settings-danger proj-settings-panel">
+    <h2 class="proj-settings-danger-title">Danger zone</h2>
+    <p class="proj-settings-danger-lead">Irreversible or high-impact actions for this project.</p>
+
+    <div class="proj-settings-danger-card">
+      <div class="proj-settings-danger-card-hd">
+        <h3 class="proj-settings-danger-card-title">Disable project</h3>
+        <p class="proj-settings-danger-card-sub">Stops API access immediately, revokes all API keys, and redirects other pages here until you re-enable.</p>
+      </div>
+      {% if app.archived_by_developer %}
+      <form method="post" action="{{ url_for('web.developer_app_unarchive', app_id=app.id) }}" class="proj-settings-danger-actions">
+        <button type="submit" class="{{ btn_secondary() }}">Re-enable project</button>
+      </form>
+      {% else %}
+      <form
+        method="post"
+        action="{{ url_for('web.developer_app_archive', app_id=app.id) }}"
+        class="proj-settings-danger-actions"
+        onsubmit="return confirm('Disable this project? All API keys will be revoked.');"
+      >
+        <button type="submit" class="proj-settings-btn-warn">Disable project</button>
+      </form>
+      {% endif %}
+    </div>
+
+    <div class="proj-settings-danger-card proj-settings-danger-card--delete">
+      <div class="proj-settings-danger-card-hd">
+        <h3 class="proj-settings-danger-card-title">Delete project</h3>
+        <p class="proj-settings-danger-card-sub">Permanently removes this project and all API keys. Type the project name <strong style="color: var(--app-text)">{{ app.app_name }}</strong> to confirm.</p>
+      </div>
+      <form
+        method="post"
+        action="{{ url_for('web.developer_app_delete', app_id=app.id) }}"
+        class="proj-settings-delete-form"
+        onsubmit="return confirm('This cannot be undone. Delete this project forever?');"
+      >
+        <div class="form-group" style="margin-bottom: 12px">
+          <label class="form-label" for="confirm_delete">Project name</label>
+          <input id="confirm_delete" name="confirm_delete" type="text" class="{{ field_class() }}" placeholder="{{ app.app_name }}" autocomplete="off" />
+        </div>
+        <button type="submit" class="proj-settings-btn-danger">Delete project permanently</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

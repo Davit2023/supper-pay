@@ -1,0 +1,91 @@
+{% extends "layouts/admin_console.html" %}
+{% from "components/app_status.html" import status_badge %}
+{% block title %}{{ app.app_name }} — Usage &amp; logs{% endblock %}
+{% block admin_header_title %}Client app{% endblock %}
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="admin-page">
+
+  
+{# ── Breadcrumb ──  #}
+  <div>
+    <a href="{{ url_for('web.apps_list') }}" class="admin-app-usage-back">
+      <i class="fa-solid fa-chevron-left" style="font-size:.7rem;margin-right:0.3rem"></i>API providers &amp; apps
+    </a>
+  </div>
+
+  
+{# ── App header card ──  #}
+  <div class="admin-app-usage-hd">
+    <div class="admin-app-usage-hd-row">
+      <div style="min-width:0;flex:1">
+        <h1 class="admin-h1" style="margin-bottom:0.25rem">{{ app.app_name }}</h1>
+        <p class="admin-app-usage-origin" title="{{ app.site_origin }}">{{ app.site_origin }}</p>
+        <div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.875rem 1.5rem">
+          {% if app.owner_user %}
+          <p class="admin-lead admin-app-usage-meta" style="margin:0">
+            <i class="fa-solid fa-user-tie" style="margin-right:0.35rem;opacity:.5"></i>
+            <strong>Developer:</strong>
+            {{ app.owner_user.username }}{% if app.owner_user.email %} · <span style="color:var(--app-text-muted)">{{ app.owner_user.email }}</span>{% endif %}
+          </p>
+          {% endif %}
+          <p class="admin-lead admin-app-usage-meta" style="margin:0">
+            <i class="fa-solid fa-arrow-up-right-dots" style="margin-right:0.35rem;opacity:.5"></i>
+            <strong>Total requests:</strong>
+            {{ "{:,}".format(total_requests) }}
+            <span class="admin-app-usage-meta-hint">&nbsp;(all time)</span>
+          </p>
+          <p class="admin-lead admin-app-usage-meta" style="margin:0">
+            <i class="fa-regular fa-calendar" style="margin-right:0.35rem;opacity:.5"></i>
+            <strong>Registered:</strong>
+            {{ app.created_at.strftime('%Y-%m-%d') }}
+          </p>
+        </div>
+      </div>
+      <div style="flex-shrink:0;display:flex;flex-direction:column;align-items:flex-end;gap:0.75rem">
+        {{ status_badge(app.status) }}
+        
+{# Quick admin actions  #}
+        {% if app.status == 'pending' %}
+        <div style="display:flex;gap:0.5rem">
+          <form method="post" action="{{ url_for('web.app_approve', app_id=app.id) }}" style="margin:0">
+            <button type="submit" class="app-btn-primary admin-btn-compact" style="width:auto">
+              <i class="fa-solid fa-circle-check" style="margin-right:0.3rem"></i>Approve
+            </button>
+          </form>
+          <form method="post" action="{{ url_for('web.app_reject', app_id=app.id) }}" style="margin:0" onsubmit="return confirm('Reject this application?');">
+            <button type="submit" class="app-btn-secondary admin-btn-compact" style="border-color:rgba(230,57,70,.4);color:#fca5a5;width:auto">
+              <i class="fa-solid fa-circle-xmark" style="margin-right:0.3rem"></i>Reject
+            </button>
+          </form>
+        </div>
+        {% endif %}
+        {% if app.status == 'approved' %}
+        <form method="post" action="{{ url_for('web.app_issue_key', app_id=app.id) }}" style="margin:0;display:flex;align-items:center;gap:0.5rem">
+          <input name="key_label" placeholder="Key label…" class="admin-input" style="max-width:9rem" />
+          <button type="submit" class="app-btn-secondary admin-btn-compact" style="width:auto;white-space:nowrap">
+            <i class="fa-solid fa-rotate" style="margin-right:0.3rem"></i>Issue key
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  
+{# ── Key reveal ──  #}
+  {% if revealed %}
+  <div class="admin-alert admin-alert--key">
+    <strong><i class="fa-solid fa-key" style="margin-right:0.4rem"></i>New API key — copy now, it won't be shown again</strong>
+    <code>{{ revealed }}</code>
+  </div>
+  {% endif %}
+
+  
+{# ── App usage & logs (same UI patterns as admin audit logs) ──  #}
+  {% include "admin/partials/app_usage_monitoring.html" %}
+
+</div>
+{% endblock %}

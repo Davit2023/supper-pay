@@ -1,0 +1,393 @@
+{# Expects: app_log_monitoring (dict from admin_logs_monitoring), logs (list of RequestLog, max 200) #}
+{% set m = app_log_monitoring %}
+<div class="admin-page-hd">
+  <p class="admin-lead" style="margin:0">
+    HTTP traffic for this app’s API keys — same layout as audit logs.
+    DataTables search applies to the latest 200 rows below.
+  </p>
+  <span class="ag-range-pill">
+    <i class="fa-regular fa-clock" aria-hidden="true"></i>
+    Last {{ m.window_hours }}h · UTC
+  </span>
+</div>
+
+<div class="ag-stats">
+  <div class="ag-stat">
+    <div class="ag-stat-label">Requests</div>
+    <div class="ag-stat-value">{{ "{:,}".format(m.total_window) }}</div>
+    <div class="ag-stat-hint">in last {{ m.window_hours }}h window</div>
+  </div>
+  <div class="ag-stat {% if m.success_rate >= 99 %}ag-stat--ok{% elif m.success_rate >= 95 %}{% else %}ag-stat--warn{% endif %}">
+    <div class="ag-stat-label">Success rate</div>
+    <div class="ag-stat-value">{{ m.success_rate }}<span class="ag-stat-unit">%</span></div>
+    <div class="ag-stat-hint">2xx &amp; 3xx vs total</div>
+  </div>
+  <div class="ag-stat {% if m.errors_window > 0 %}ag-stat--bad{% endif %}">
+    <div class="ag-stat-label">Errors</div>
+    <div class="ag-stat-value">{{ "{:,}".format(m.errors_window) }}</div>
+    <div class="ag-stat-hint">HTTP ≥ 400</div>
+  </div>
+  <div class="ag-stat">
+    <div class="ag-stat-label">Avg latency</div>
+    <div class="ag-stat-value">{{ m.avg_latency_ms }}<span class="ag-stat-unit">ms</span></div>
+    <div class="ag-stat-hint">mean response time</div>
+  </div>
+</div>
+
+<div class="ag-grid">
+
+  <div class="ag-panel">
+    <div class="ag-panel-hd">
+      <span class="ag-panel-title">Request rate</span>
+      <span class="ag-panel-meta">count / hour</span>
+    </div>
+    <div class="ag-panel-body">
+      <div id="appAgChartRate" class="ag-chart"></div>
+      <div class="ag-legend" id="appAgLegendRate"></div>
+    </div>
+  </div>
+
+  <div class="ag-panel">
+    <div class="ag-panel-hd">
+      <span class="ag-panel-title">Avg latency</span>
+      <span class="ag-panel-meta">ms / hour</span>
+    </div>
+    <div class="ag-panel-body">
+      <div id="appAgChartLat" class="ag-chart"></div>
+      <div class="ag-legend" id="appAgLegendLat"></div>
+    </div>
+  </div>
+
+  <div class="ag-panel">
+    <div class="ag-panel-hd">
+      <span class="ag-panel-title">Error rate</span>
+      <span class="ag-panel-meta">% HTTP ≥ 400</span>
+    </div>
+    <div class="ag-panel-body">
+      <div id="appAgChartErr" class="ag-chart"></div>
+      <div class="ag-legend" id="appAgLegendErr"></div>
+    </div>
+  </div>
+
+  <div class="ag-panel">
+    <div class="ag-panel-hd">
+      <span class="ag-panel-title">Status timeline</span>
+      <span class="ag-panel-meta">2xx / 3xx / 4xx / 5xx</span>
+    </div>
+    <div class="ag-panel-body">
+      <div id="appAgChartStatus" class="ag-chart"></div>
+      <div class="ag-legend" id="appAgLegendStatus"></div>
+    </div>
+  </div>
+
+  <div class="ag-panel">
+    <div class="ag-panel-hd">
+      <span class="ag-panel-title">Top paths</span>
+      <span class="ag-panel-meta">last {{ m.window_hours }}h · top 8</span>
+    </div>
+    <div class="ag-panel-body">
+      {% if m.top_paths %}
+      {% set max_path = m.top_paths[0].count %}
+      <div class="ag-bar-list">
+        {% for p in m.top_paths %}
+        <div class="ag-bar-row">
+          <span class="ag-bar-label ag-bar-label--wide" title="{{ p.path }}">{{ p.path }}</span>
+          <span class="ag-bar-track">
+            <span class="ag-bar-fill" style="width:{{ (p.count / max_path * 100) | round(1) }}%;background:#60a5fa"></span>
+          </span>
+          <span class="ag-bar-count">{{ "{:,}".format(p.count) }}</span>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p style="color:var(--app-text-faint);font-size:0.8125rem;text-align:center;margin:auto">No data</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="ag-panel">
+    <div class="ag-panel-hd">
+      <span class="ag-panel-title">Methods</span>
+      <span class="ag-panel-meta">request distribution</span>
+    </div>
+    <div class="ag-panel-body">
+      <div id="appAgChartMethod" class="ag-chart"></div>
+    </div>
+  </div>
+
+</div>
+
+{% if logs %}
+<div class="admin-dt-surface">
+  <div class="admin-card-hd">
+    <div class="admin-card-hd-row">
+      <div>
+        <h2 class="admin-card-title">
+          <i class="fa-solid fa-table-list" style="margin-right:0.4rem;opacity:.6"></i>
+          Log explorer — latest {{ logs | length }} requests
+        </h2>
+        <p class="admin-card-sub">DataTables search filters this list (max 200 rows loaded)</p>
+      </div>
+    </div>
+  </div>
+  <table class="admin-dt display nowrap" style="width:100%" data-admin-dt-no-page="1">
+    <thead>
+      <tr>
+        <th>Time (UTC)</th>
+        <th>IP</th>
+        <th>Method</th>
+        <th>Path</th>
+        <th>Status</th>
+        <th>ms</th>
+        <th>Key</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in logs %}
+      <tr>
+        <td data-order="{{ row.created_at.isoformat() }}" style="white-space:nowrap">{{ row.created_at.strftime('%m-%d %H:%M:%S') }}</td>
+        <td><span class="admin-mono-muted">{{ row.ip }}</span></td>
+        <td><span class="admin-mono-sm" style="color:var(--app-text-muted)">{{ row.method }}</span></td>
+        <td class="admin-td-ellipsis" title="{{ row.path }}"><span class="admin-mono-muted">{{ row.path }}</span></td>
+        <td data-order="{{ row.status_code }}">
+          {% if row.status_code >= 500 %}
+          <span class="admin-pill-bad">{{ row.status_code }}</span>
+          {% elif row.status_code >= 400 %}
+          <span class="admin-pill-warn">{{ row.status_code }}</span>
+          {% else %}
+          <span class="admin-pill-muted">{{ row.status_code }}</span>
+          {% endif %}
+        </td>
+        <td style="font-variant-numeric:tabular-nums">{{ row.duration_ms }}</td>
+        <td>
+          {% if row.api_key_id %}
+          <span class="admin-mono-sm">#{{ row.api_key_id }}</span>
+          {% else %}—{% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="admin-card admin-card-bd" style="text-align:center">
+  <p class="admin-lead" style="margin:0">
+    <i class="fa-solid fa-inbox" style="margin-right:0.5rem;opacity:.4"></i>
+    No log rows yet for this app’s keys.
+  </p>
+</div>
+{% endif %}
+
+<script>
+(function () {
+  'use strict';
+  var m = {{ m | tojson }};
+
+  var C = {
+    accent:  '#e63946',
+    ok:      '#2dd4bf',
+    warn:    '#fbbf24',
+    bad:     '#f87171',
+    info:    '#60a5fa',
+    purple:  '#a78bfa',
+    border:  '#1e2d45',
+    muted:   '#8b95a8',
+    faint:   '#4a5568',
+    text:    '#e8e4df',
+    panel:   '#0f1929',
+  };
+
+  var cats = m.chart_categories;
+
+  function baseOpts(extra) {
+    return Object.assign({
+      backgroundColor: 'transparent',
+      grid: { top: 12, right: 10, bottom: 20, left: 44, containLabel: false },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: C.panel,
+        borderColor: C.border,
+        textStyle: { color: C.text, fontSize: 11 },
+      },
+      xAxis: {
+        type: 'category',
+        data: cats,
+        axisLine: { lineStyle: { color: C.border } },
+        axisTick: { show: false },
+        axisLabel: { color: C.muted, fontSize: 9, interval: Math.ceil(cats.length / 8) - 1 },
+      },
+      yAxis: {
+        type: 'value',
+        minInterval: 1,
+        splitLine: { lineStyle: { color: C.border, type: 'dashed' } },
+        axisLabel: { color: C.muted, fontSize: 9 },
+      },
+    }, extra || {});
+  }
+
+  function lineArea(color, data) {
+    return {
+      type: 'line', smooth: 0.25, symbol: 'none',
+      lineStyle: { color: color, width: 1.5 },
+      itemStyle: { color: color },
+      areaStyle: {
+        color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+          colorStops: [{ offset: 0, color: color.replace(')', ', 0.25)').replace('rgb', 'rgba') },
+                       { offset: 1, color: color.replace(')', ', 0.01)').replace('rgb', 'rgba') }] },
+      },
+      data: data,
+    };
+  }
+
+  function seriesStats(vals) {
+    var nonZ = vals.filter(function (v) { return v > 0; });
+    if (!nonZ.length) return { min: 0, max: 0, avg: 0, cur: 0 };
+    var sum = nonZ.reduce(function (a, b) { return a + b; }, 0);
+    return {
+      min: Math.min.apply(null, nonZ),
+      max: Math.max.apply(null, nonZ),
+      avg: (sum / nonZ.length).toFixed(1),
+      cur: vals[vals.length - 1],
+    };
+  }
+
+  function renderLegend(id, series) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    var hd = '<div class="ag-legend-hd">'
+      + '<span class="ag-legend-hd-cell"></span>'
+      + '<span class="ag-legend-hd-cell" style="text-align:left">Series</span>'
+      + '<span class="ag-legend-hd-cell">Min</span>'
+      + '<span class="ag-legend-hd-cell">Max</span>'
+      + '<span class="ag-legend-hd-cell">Avg</span>'
+      + '<span class="ag-legend-hd-cell">Now</span>'
+      + '</div>';
+    var rows = series.map(function (s) {
+      var st = seriesStats(s.data);
+      return '<div class="ag-legend-row">'
+        + '<span class="ag-legend-dot" style="background:' + s.color + '"></span>'
+        + '<span class="ag-legend-name">' + s.name + '</span>'
+        + '<span class="ag-legend-val">' + st.min + '</span>'
+        + '<span class="ag-legend-val">' + st.max + '</span>'
+        + '<span class="ag-legend-val">' + st.avg + '</span>'
+        + '<span class="ag-legend-val">' + st.cur + '</span>'
+        + '</div>';
+    }).join('');
+    el.innerHTML = hd + rows;
+  }
+
+  function initWhenReady(fn) {
+    if (typeof echarts !== 'undefined') { fn(); return; }
+    var t = setInterval(function () {
+      if (typeof echarts !== 'undefined') { clearInterval(t); fn(); }
+    }, 30);
+  }
+
+  initWhenReady(function () {
+
+    var elRate = document.getElementById('appAgChartRate');
+    if (elRate) {
+      var cRate = echarts.init(elRate, null, { renderer: 'svg' });
+      cRate.setOption(baseOpts({
+        series: [Object.assign(lineArea(C.accent, m.chart_rate_values), { name: 'req/h' })],
+      }));
+      renderLegend('appAgLegendRate', [{ name: 'req/h', color: C.accent, data: m.chart_rate_values }]);
+      window.addEventListener('resize', function () { cRate.resize(); });
+    }
+
+    var elLat = document.getElementById('appAgChartLat');
+    if (elLat) {
+      var cLat = echarts.init(elLat, null, { renderer: 'svg' });
+      cLat.setOption(baseOpts({
+        series: [Object.assign(lineArea(C.info, m.chart_latency_values), { name: 'avg ms' })],
+      }));
+      renderLegend('appAgLegendLat', [{ name: 'avg ms', color: C.info, data: m.chart_latency_values }]);
+      window.addEventListener('resize', function () { cLat.resize(); });
+    }
+
+    var elErr = document.getElementById('appAgChartErr');
+    if (elErr) {
+      var cErr = echarts.init(elErr, null, { renderer: 'svg' });
+      var errOpts = baseOpts({
+        yAxis: {
+          type: 'value', min: 0, max: 100, minInterval: 10,
+          splitLine: { lineStyle: { color: C.border, type: 'dashed' } },
+          axisLabel: { color: C.muted, fontSize: 9, formatter: '{value}%' },
+        },
+        series: [Object.assign(lineArea(C.bad, m.chart_error_rate), { name: 'error %' })],
+      });
+      cErr.setOption(errOpts);
+      renderLegend('appAgLegendErr', [{ name: 'error %', color: C.bad, data: m.chart_error_rate }]);
+      window.addEventListener('resize', function () { cErr.resize(); });
+    }
+
+    var elSt = document.getElementById('appAgChartStatus');
+    if (elSt) {
+      var cSt = echarts.init(elSt, null, { renderer: 'svg' });
+      function stackedArea(name, color, data) {
+        return {
+          name: name, type: 'line', stack: 'status',
+          smooth: 0.2, symbol: 'none',
+          lineStyle: { width: 0 },
+          areaStyle: { color: color },
+          itemStyle: { color: color },
+          data: data,
+        };
+      }
+      cSt.setOption(baseOpts({
+        legend: { show: false },
+        tooltip: {
+          trigger: 'axis', backgroundColor: C.panel, borderColor: C.border,
+          textStyle: { color: C.text, fontSize: 11 },
+        },
+        series: [
+          stackedArea('2xx', C.ok,     m.chart_status_2xx),
+          stackedArea('3xx', C.info,   m.chart_status_3xx),
+          stackedArea('4xx', C.warn,   m.chart_status_4xx),
+          stackedArea('5xx', C.bad,    m.chart_status_5xx),
+        ],
+      }));
+      renderLegend('appAgLegendStatus', [
+        { name: '2xx', color: C.ok,   data: m.chart_status_2xx },
+        { name: '3xx', color: C.info, data: m.chart_status_3xx },
+        { name: '4xx', color: C.warn, data: m.chart_status_4xx },
+        { name: '5xx', color: C.bad,  data: m.chart_status_5xx },
+      ]);
+      window.addEventListener('resize', function () { cSt.resize(); });
+    }
+
+    var elMeth = document.getElementById('appAgChartMethod');
+    if (elMeth && m.method_items.length) {
+      var cMeth = echarts.init(elMeth, null, { renderer: 'svg' });
+      var palette = [C.accent, C.info, C.ok, C.warn, C.purple, C.bad];
+      cMeth.setOption({
+        backgroundColor: 'transparent',
+        tooltip: {
+          trigger: 'item',
+          backgroundColor: C.panel, borderColor: C.border,
+          textStyle: { color: C.text, fontSize: 11 },
+          formatter: '{b}: {c} ({d}%)',
+        },
+        legend: {
+          orient: 'vertical', right: 8, top: 'center',
+          textStyle: { color: C.text, fontSize: 10 },
+          itemWidth: 10, itemHeight: 10,
+        },
+        series: [{
+          type: 'pie',
+          radius: ['38%', '62%'],
+          center: ['38%', '50%'],
+          avoidLabelOverlap: true,
+          label: { show: false },
+          itemStyle: { borderRadius: 4, borderColor: '#0f1929', borderWidth: 2 },
+          data: m.method_items.map(function (x, i) {
+            return { name: x.name, value: x.count, itemStyle: { color: palette[i % palette.length] } };
+          }),
+        }],
+      });
+      window.addEventListener('resize', function () { cMeth.resize(); });
+    }
+
+  });
+})();
+</script>

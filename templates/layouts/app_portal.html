@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-dark-orange h-full developer-portal">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Developer — Bakong Pay{% endblock %}</title>
+    {% include "components/developer_head.html" %}
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body class="h-screen overflow-hidden antialiased">
+    {% from "components/brand.html" import logo_mark %}
+    {% set ep = request.endpoint %}
+    {% set portal_project_routes = (
+      'web.developer_app_project',
+      'web.developer_app_integrate',
+      'web.developer_app_settings',
+      'web.developer_app_logs',
+    ) %}
+    {% set portal_is_project_console = ep in portal_project_routes %}
+    {% set nm = current_developer.username | default('', true) %}
+    {% if nm | length >= 2 %}
+      {% set av = nm[:2] | upper %}
+    {% elif nm %}
+      {% set av = (nm[0] ~ nm[0]) | upper %}
+    {% else %}
+      {% set av = '?' %}
+    {% endif %}
+
+    <div class="portal-layout" id="portalLayout">
+      <!-- Mobile backdrop -->
+      <div class="portal-sidebar-backdrop" id="sidebarBackdrop"></div>
+
+      <aside
+        class="portal-sidebar{% if portal_is_project_console %} portal-sidebar--project-console{% endif %}"
+        id="portalSidebar"
+        aria-label="{% if portal_is_project_console %}Project{% else %}Developer{% endif %} navigation"
+      >
+        <div class="portal-logo-area">
+          <div class="portal-logo">
+            <div class="portal-logo-mark">{{ logo_mark("h-8 w-8 rounded-lg", "h-4 w-4") }}</div>
+            <div class="portal-logo-text-wrap">
+              <div class="portal-logo-text">Bakong Pay</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="portal-nav-scroll">
+          <nav class="portal-nav">
+            {% if not portal_is_project_console %}
+            <div class="portal-nav-section">Workspace</div>
+            <a
+              href="{{ url_for('web.developer_home') }}"
+              class="portal-nav-item {% if ep == 'web.developer_home' %}is-active{% endif %}"
+            >
+              <i class="fa-solid fa-gauge-high portal-nav-icon"></i>
+              <span class="portal-nav-label">Overview</span>
+            </a>
+            <a
+              href="{{ url_for('web.developer_projects_list') }}"
+              class="portal-nav-item {% if ep == 'web.developer_projects_list' %}is-active{% endif %}"
+            >
+              <i class="fa-solid fa-rocket portal-nav-icon"></i>
+              <span class="portal-nav-label">Projects</span>
+            </a>
+            {% endif %}
+
+            {% block sidebar_project_nav %}{% endblock %}
+          </nav>
+        </div>
+
+        <div class="portal-sidebar-bottom">
+          {% if current_developer %}
+          <div class="portal-account-menu" id="accountMenu">
+            <button class="portal-account-trigger" id="accountTrigger" aria-expanded="false" aria-haspopup="true">
+              <div class="portal-avatar" aria-hidden="true">{{ av }}</div>
+              <div class="portal-user-info">
+                <div class="portal-user-name" title="{{ current_developer.username }}">{{ current_developer.username }}</div>
+                <div class="portal-user-plan">
+                  {% if developer_is_approved %}<span class="portal-status-dot portal-status-dot--ok"></span>Approved{% elif developer_account_status == 'rejected' %}<span class="portal-status-dot portal-status-dot--bad"></span>Not approved{% else %}<span class="portal-status-dot portal-status-dot--warn"></span>Pending review{% endif %}
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-up portal-account-chevron"></i>
+            </button>
+
+            <div class="portal-account-popup" id="accountPopup" hidden>
+              <div class="portal-account-popup-header">
+                <div class="portal-account-popup-av">{{ av }}</div>
+                <div>
+                  <div class="portal-account-popup-name">{{ current_developer.username }}</div>
+                  <div class="portal-account-popup-email">{{ current_developer.email | default('Developer account') }}</div>
+                </div>
+              </div>
+              <div class="portal-account-popup-divider"></div>
+              <a href="{{ url_for('web.developer_account_settings') }}" class="portal-account-popup-item">
+                <i class="fa-solid fa-gear"></i> Account settings
+              </a>
+              <a href="{{ url_for('web.developer_home') }}" class="portal-account-popup-item">
+                <i class="fa-solid fa-gauge-high"></i> Dashboard
+              </a>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </aside>
+
+      <div class="portal-main">
+        <header class="portal-topbar">
+          <div class="portal-topbar-left">
+            <button class="portal-sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <span class="portal-page-title">{% block page_title %}Overview{% endblock %}</span>
+            <span class="portal-kh-accent">
+              <i class="fa-solid fa-circle" style="font-size:5px;color:var(--app-success);"></i>
+              Live · Bakong payments
+            </span>
+          </div>
+        </header>
+
+        <div class="portal-content">
+          <div class="portal-content-inner{% block portal_content_inner_class %}{% endblock %}">
+            {% include "components/flash_messages.html" %}
+            {% block content %}{% endblock %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        /* ── Sidebar toggle ── */
+        var sidebar  = document.getElementById('portalSidebar');
+        var toggle   = document.getElementById('sidebarToggle');
+        var backdrop = document.getElementById('sidebarBackdrop');
+        var DESKTOP  = 1024;
+
+        function isMobile() { return window.innerWidth < DESKTOP; }
+
+        toggle.addEventListener('click', function () {
+          if (isMobile()) {
+            var open = sidebar.classList.toggle('is-open');
+            backdrop.classList.toggle('is-visible', open);
+          } else {
+            sidebar.classList.toggle('is-collapsed');
+          }
+        });
+
+        backdrop.addEventListener('click', function () {
+          sidebar.classList.remove('is-open');
+          backdrop.classList.remove('is-visible');
+        });
+
+        window.addEventListener('resize', function () {
+          if (!isMobile()) {
+            sidebar.classList.remove('is-open');
+            backdrop.classList.remove('is-visible');
+          }
+        });
+
+        /* ── Account popup ── */
+        var accountTrigger = document.getElementById('accountTrigger');
+        var accountPopup   = document.getElementById('accountPopup');
+
+        if (accountTrigger && accountPopup) {
+          accountTrigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var open = accountPopup.hidden;
+            accountPopup.hidden = !open;
+            accountTrigger.setAttribute('aria-expanded', String(open));
+            accountTrigger.classList.toggle('is-open', open);
+          });
+
+          document.addEventListener('click', function (e) {
+            if (!accountTrigger.contains(e.target) && !accountPopup.contains(e.target)) {
+              accountPopup.hidden = true;
+              accountTrigger.setAttribute('aria-expanded', 'false');
+              accountTrigger.classList.remove('is-open');
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

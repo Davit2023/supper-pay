@@ -1,0 +1,239 @@
+{% extends "layouts/app_portal.html" %}
+{% block title %}Projects — Bakong Pay{% endblock %}
+{% block page_title %}Projects{% endblock %}
+{% from "components/app_status.html" import status_badge %}
+
+{% block content %}
+<div class="proj-wrap">
+
+  {# ── Page header ── #}
+  <div class="proj-page-hd">
+    <div>
+      <h1 class="proj-page-title">Your Projects</h1>
+      <p class="proj-page-sub">Each project is tied to a site origin and receives its own API key after admin approval.</p>
+    </div>
+    {% if developer_is_approved %}
+    <button class="app-btn-primary proj-new-btn" id="openCreateModal" type="button">
+      <i class="fa-solid fa-plus"></i> New Project
+    </button>
+    {% endif %}
+  </div>
+
+  {# ── Account status banners ── #}
+  {% if developer_account_status == 'pending' %}
+  <div class="dash-alert dash-alert--warn">
+    <i class="fa-solid fa-clock-rotate-left"></i>
+    <div>
+      <strong>Account pending review</strong>
+      <span>New project creation is locked until an operator approves your developer account.</span>
+    </div>
+  </div>
+  {% elif developer_account_status == 'rejected' %}
+  <div class="dash-alert dash-alert--danger">
+    <i class="fa-solid fa-circle-xmark"></i>
+    <div>
+      <strong>Account not approved</strong>
+      <span>{% if current_developer.account_review_note %}{{ current_developer.account_review_note }}{% else %}Contact your platform operator if this is unexpected.{% endif %}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── Project grid ── #}
+  {% if apps %}
+  <div class="proj-grid">
+    {% for a in apps %}
+    {% set card_href = url_for('web.developer_app_settings', app_id=a.id, tab='danger') if a.archived_by_developer else url_for('web.developer_app_project', app_id=a.id) %}
+    <div class="proj-card{% if a.archived_by_developer %} proj-card--archived{% endif %}">
+      <a href="{{ card_href }}" class="proj-card-block-link">
+        <div class="proj-card-head">
+          <div class="proj-card-icon">
+            <i class="fa-solid fa-cube"></i>
+          </div>
+          <div class="proj-card-status">
+            {% if a.archived_by_developer %}<span class="proj-card-pill">Disabled</span>{% endif %}
+            {{ status_badge(a.status) }}
+          </div>
+        </div>
+        <div class="proj-card-body">
+          <div class="proj-card-name">{{ a.app_name }}</div>
+          <div class="proj-card-origin" title="{{ a.site_origin }}">{{ a.site_origin }}</div>
+          {% if a.description and a.description != '—' %}
+          <div class="proj-card-desc">{{ a.description | truncate(80) }}</div>
+          {% endif %}
+        </div>
+      </a>
+      <a href="{{ card_href }}" class="proj-card-block-link proj-card-block-link--footer">
+        <div class="proj-card-footer">
+          <span class="proj-card-date">
+            <i class="fa-regular fa-calendar"></i>
+            {{ a.created_at.strftime('%b %d, %Y') }}
+          </span>
+          <span class="proj-card-arrow">
+            <i class="fa-solid fa-arrow-right"></i>
+          </span>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+
+    {# ── Ghost "add project" card (approved only) ── #}
+    {% if developer_is_approved %}
+    <button class="proj-card proj-card--add" id="openCreateModalGhost" type="button">
+      <div class="proj-card-add-inner">
+        <div class="proj-card-add-icon">
+          <i class="fa-solid fa-plus"></i>
+        </div>
+        <div class="proj-card-add-label">New Project</div>
+      </div>
+    </button>
+    {% endif %}
+  </div>
+
+  {% else %}
+  {# ── Empty state ── #}
+  <div class="proj-empty-state">
+    <div class="proj-empty-icon">
+      <i class="fa-solid fa-folder-open"></i>
+    </div>
+    <div class="proj-empty-title">No projects yet</div>
+    <div class="proj-empty-sub">
+      {% if developer_is_approved %}
+        Create your first project to request an API key and start integrating Bakong Pay.
+      {% else %}
+        Once your account is approved, you can create projects and receive API keys.
+      {% endif %}
+    </div>
+    {% if developer_is_approved %}
+    <button class="app-btn-primary proj-empty-cta" id="openCreateModalEmpty" type="button">
+      <i class="fa-solid fa-plus"></i> Create First Project
+    </button>
+    {% endif %}
+  </div>
+  {% endif %}
+
+</div>{# /proj-wrap #}
+
+{# ══════════════════════════════════════════════════════════
+   Create Project Modal
+   ══════════════════════════════════════════════════════════ #}
+{% if developer_is_approved %}
+<div class="proj-modal" id="createProjectModal" aria-modal="true" role="dialog" aria-labelledby="modalTitle" hidden>
+  <div class="proj-modal-backdrop" id="modalBackdrop"></div>
+  <div class="proj-modal-box">
+
+    <div class="proj-modal-hd">
+      <div>
+        <div class="proj-modal-title" id="modalTitle">
+          <i class="fa-solid fa-cube" style="color:var(--app-accent);font-size:14px"></i>
+          New Project
+        </div>
+        <div class="proj-modal-sub">Fill in the details below — an admin will review and issue an API key.</div>
+      </div>
+      <button class="proj-modal-close" id="closeCreateModal" type="button" aria-label="Close">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <form method="POST" action="{{ url_for('web.developer_project_create') }}" class="proj-modal-form" id="createProjectForm">
+
+      <div class="proj-field">
+        <label class="proj-label" for="fieldAppName">Project name <span class="proj-required">*</span></label>
+        <input
+          class="app-input"
+          id="fieldAppName"
+          name="app_name"
+          type="text"
+          placeholder="My E-commerce Store"
+          maxlength="128"
+          required
+          autocomplete="off"
+        />
+        <div class="proj-hint">2–128 characters. Visible only to you and the admin.</div>
+      </div>
+
+      <div class="proj-field">
+        <label class="proj-label" for="fieldSiteUrl">Site URL <span class="proj-required">*</span></label>
+        <input
+          class="app-input"
+          id="fieldSiteUrl"
+          name="site_url"
+          type="text"
+          placeholder="https://yoursite.com"
+          required
+          autocomplete="off"
+        />
+        <div class="proj-hint">The origin of the site that will use the API (e.g. <code>https://app.example.com</code>).</div>
+      </div>
+
+      <div class="proj-field">
+        <label class="proj-label" for="fieldDescription">Description <span class="proj-optional">(optional)</span></label>
+        <textarea
+          class="app-input proj-textarea"
+          id="fieldDescription"
+          name="description"
+          placeholder="Briefly describe what this project does..."
+          maxlength="4000"
+          rows="3"
+        ></textarea>
+      </div>
+
+      <div class="proj-modal-notice">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>Your project will be submitted with <strong>Pending</strong> status. You can view it immediately, but API keys are only issued after an administrator approves it.</span>
+      </div>
+
+      <div class="proj-modal-actions">
+        <button type="button" class="app-btn-secondary" id="cancelCreateModal">Cancel</button>
+        <button type="submit" class="app-btn-primary proj-modal-submit">
+          <i class="fa-solid fa-paper-plane"></i> Submit Project
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  var modal    = document.getElementById('createProjectModal');
+  var backdrop = document.getElementById('modalBackdrop');
+
+  function openModal() {
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var first = modal.querySelector('input, textarea, button');
+    if (first) setTimeout(function () { first.focus(); }, 60);
+  }
+
+  function closeModal() {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  var openers = ['openCreateModal', 'openCreateModalGhost', 'openCreateModalEmpty'];
+  openers.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('click', openModal);
+  });
+
+  document.getElementById('closeCreateModal').addEventListener('click', closeModal);
+  document.getElementById('cancelCreateModal').addEventListener('click', closeModal);
+  if (backdrop) backdrop.addEventListener('click', closeModal);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !modal.hidden) closeModal();
+  });
+
+  /* Prevent double-submit */
+  document.getElementById('createProjectForm').addEventListener('submit', function () {
+    var btn = this.querySelector('.proj-modal-submit');
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting…';
+    }
+  });
+})();
+</script>
+{% endif %}
+
+{% endblock %}

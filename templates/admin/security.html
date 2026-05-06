@@ -1,0 +1,162 @@
+{% extends "layouts/admin_console.html" %}
+{% block title %}Security &amp; access — Bakong Pay{% endblock %}
+{% block admin_header_title %}CORS &amp; IP policy{% endblock %}
+{% block content %}
+<div class="admin-page">
+
+  {# ── Page header ── #}
+  <div class="admin-page-hd">
+    <p class="admin-lead" style="margin:0">
+      CORS applies to <code>/api/*</code> endpoints.
+      IP blocks apply to all routes except <code>/api/v1/health</code>.
+      Changes take effect immediately on the next matching request.
+    </p>
+  </div>
+
+  {# ── Top row: CORS methods + origins side by side ── #}
+  <div class="admin-2col">
+
+    {# CORS allowed methods ── #}
+    <div class="admin-card" style="height:fit-content">
+      <div class="admin-card-hd">
+        <h2 class="admin-section-title">
+          <span class="admin-section-icon admin-section-icon--blue"><i class="fa-solid fa-arrows-left-right" aria-hidden="true"></i></span>
+          CORS allowed methods
+        </h2>
+        <p class="admin-section-sub">Returned on preflight for allowlisted origins.</p>
+      </div>
+      <div class="admin-card-bd">
+        <form method="post" action="{{ url_for('web.security') }}">
+          <input type="hidden" name="action" value="cors_methods" />
+          <div style="margin-bottom:.75rem">
+            <label class="form-label" for="cors_methods">Methods (comma-separated)</label>
+            <input id="cors_methods" name="cors_methods" value="{{ cors_methods }}"
+              class="form-input admin-mono-sm" style="font-size:.8125rem;width:100%" />
+            <p style="margin:.35rem 0 0;font-size:.75rem;color:var(--app-text-faint)">
+              Example: <code>GET, POST, PUT, DELETE, OPTIONS</code>
+            </p>
+          </div>
+          <button type="submit" class="app-btn-primary" style="width:auto">
+            <i class="fa-solid fa-floppy-disk" style="margin-right:.35rem"></i>Save methods
+          </button>
+        </form>
+      </div>
+    </div>
+
+    {# Allow Origins ── #}
+    <div class="admin-card">
+      <div class="admin-card-hd">
+        <div class="admin-card-hd-row">
+          <div>
+            <h2 class="admin-section-title">
+              <span class="admin-section-icon admin-section-icon--blue"><i class="fa-solid fa-earth-asia" aria-hidden="true"></i></span>
+              Allow origins (CORS)
+            </h2>
+            <p class="admin-section-sub">Exact match — no trailing slash, e.g. <code>https://app.example.com</code>.</p>
+          </div>
+          <span class="admin-pill-muted" style="align-self:center;font-weight:500">{{ origins|length }}</span>
+        </div>
+      </div>
+      <div class="admin-card-bd" style="padding-bottom:0">
+        <form method="post" action="{{ url_for('web.security') }}" style="display:flex;gap:.65rem;align-items:flex-end">
+          <input type="hidden" name="action" value="add_origin" />
+          <div style="flex:1">
+            <label class="form-label" for="origin">Origin URL</label>
+            <input id="origin" name="origin" class="form-input" style="width:100%" placeholder="https://app.example.com" />
+          </div>
+          <button type="submit" class="app-btn-secondary admin-btn-compact" style="width:auto;white-space:nowrap;margin-bottom:1px">
+            <i class="fa-solid fa-plus" style="margin-right:.3rem"></i>Add
+          </button>
+        </form>
+      </div>
+      {% if origins %}
+      <div style="border-top:1px solid var(--app-border);margin-top:.875rem;overflow:hidden">
+        {% for o in origins %}
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.6rem 1.25rem;border-bottom:1px solid rgba(30,45,69,.4);{% if loop.last %}border-bottom:0{% endif %}">
+          <span class="admin-mono-sm" style="font-size:.8125rem;color:var(--app-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" title="{{ o.origin }}">{{ o.origin }}</span>
+          <div style="display:flex;align-items:center;gap:.65rem;flex-shrink:0">
+            {% if o.created_at %}
+            <span style="font-size:.6875rem;color:var(--app-text-faint);white-space:nowrap">{{ o.created_at.strftime('%Y-%m-%d') }}</span>
+            {% endif %}
+            <form method="post" action="{{ url_for('web.security_origin_delete', origin_id=o.id) }}" style="margin:0">
+              <button type="submit" class="admin-tbl-remove-btn">
+                <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div style="padding:.875rem 1.25rem;border-top:1px solid var(--app-border)">
+        <p class="admin-lead" style="margin:0;font-size:.8125rem;color:var(--app-text-faint)">
+          <i class="fa-solid fa-triangle-exclamation" style="margin-right:.4rem;color:#fbbf24;opacity:.7"></i>
+          No origins — browser cross-origin requests with credentials will be blocked.
+        </p>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>{# /admin-2col #}
+
+  {# ── Blocked IPs / CIDRs — full width ── #}
+  <div class="admin-card">
+    <div class="admin-card-hd">
+      <div class="admin-card-hd-row">
+        <div>
+          <h2 class="admin-section-title">
+            <span class="admin-section-icon admin-section-icon--warn"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i></span>
+            Blocked IPs / CIDRs
+          </h2>
+          <p class="admin-section-sub">Single IP or CIDR notation. Blocked requests receive 403 immediately.</p>
+        </div>
+        <span class="admin-pill-muted" style="align-self:center;font-weight:500">{{ blocks|length }}</span>
+      </div>
+    </div>
+    <div class="admin-card-bd" style="padding-bottom:0">
+      <form method="post" action="{{ url_for('web.security') }}" style="display:grid;grid-template-columns:1fr 1fr auto;gap:.75rem;align-items:flex-end">
+        <input type="hidden" name="action" value="add_block" />
+        <div>
+          <label class="form-label" for="cidr">IP / CIDR</label>
+          <input id="cidr" name="cidr" class="form-input admin-mono-sm" style="font-size:.8125rem;width:100%" placeholder="192.168.1.0/24" />
+        </div>
+        <div>
+          <label class="form-label" for="note">Note (optional)</label>
+          <input id="note" name="note" class="form-input" style="width:100%" placeholder="e.g. bad actor" />
+        </div>
+        <div>
+          <button type="submit" class="app-btn-primary" style="width:100%;white-space:nowrap">
+            <i class="fa-solid fa-ban" style="margin-right:.35rem"></i>Block
+          </button>
+        </div>
+      </form>
+    </div>
+    {% if blocks %}
+    <div style="border-top:1px solid var(--app-border);margin-top:.875rem;overflow:hidden">
+      {% for b in blocks %}
+      <div style="display:flex;align-items:center;gap:.75rem;padding:.625rem 1.25rem;border-bottom:1px solid rgba(30,45,69,.4);{% if loop.last %}border-bottom:0{% endif %}">
+        <span class="admin-mono-muted" style="min-width:10rem;flex-shrink:0">{{ b.cidr }}</span>
+        <span style="flex:1;font-size:.8125rem;color:var(--app-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ b.note or "—" }}</span>
+        {% if b.created_at %}
+        <span style="font-size:.6875rem;color:var(--app-text-faint);flex-shrink:0;white-space:nowrap">{{ b.created_at.strftime('%Y-%m-%d') }}</span>
+        {% endif %}
+        <form method="post" action="{{ url_for('web.security_block_delete', block_id=b.id) }}" style="margin:0;flex-shrink:0">
+          <button type="submit" class="admin-tbl-remove-btn">
+            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+          </button>
+        </form>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div style="padding:.875rem 1.25rem;border-top:1px solid var(--app-border)">
+      <p class="admin-lead" style="margin:0;font-size:.8125rem">
+        <i class="fa-solid fa-circle-check" style="margin-right:.4rem;color:var(--app-success);opacity:.7"></i>
+        No IP blocks configured — all source IPs are allowed.
+      </p>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

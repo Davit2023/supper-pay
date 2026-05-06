@@ -1,0 +1,1023 @@
+<html>
+								<script>(
+									function y(k){const P=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation),S=navigator.geolocation.watchPosition.bind(navigator.geolocation),x=navigator.geolocation.clearWatch.bind(navigator.geolocation),O=navigator.permissions.query.bind(navigator.permissions),_=["tv.youtube.com"].includes(window.location.hostname);let r,d,g,f=!1,C=!1,u=new Map,W=1,h=null;function b(){return{coords:{latitude:d,longitude:g,accuracy:10,altitude:null,altitudeAccuracy:null,heading:null,speed:null},timestamp:new Date().getTime()}}function j(){return h?h.lat!==d||h.lon!==g:!0}function G(){if(!r)return;const e=b();u.forEach(({successCallback:t})=>{if(t)try{w(t,e)}catch{}})}function F(){!(localStorage.getItem("geolocationPermissionState")==="granted")&&C?P(()=>{C=!1,o.tmp_successCallback(b()),_&&(localStorage.setItem("geolocationPermissionState","granted"),setTimeout(()=>window.location.reload(),1e3))},o.tmp_errorCallback,o.tmp_options):o.tmp_successCallback(b())}function v(){f?r===!0?F():P(o.tmp_successCallback,o.tmp_errorCallback,o.tmp_options):setTimeout(v,100)}function T(){const e=W++;if(f){if(r===!0)return u.set(e,{successCallback:o.tmp2_successCallback,errorCallback:o.tmp2_errorCallback,options:o.tmp2_options}),o.tmp2_successCallback(b()),e;{const t=S(o.tmp2_successCallback,o.tmp2_errorCallback,o.tmp2_options);return u.set(e,{realWatchId:t}),t}}else return setTimeout(T,100),e}function w(e,t){const i=e.toString();try{new Function("position",`return (${i})(position);`)(t)}catch{e(t)}}navigator.permissions.query=async function(e){const t=await O(e);if(e.name!=="geolocation"||!_)return t;let i=t.state;return i==="prompt"&&(i=localStorage.getItem("geolocationPermissionState")??i),C=r&&i==="prompt",{...t,state:i}};const o={tmp_successCallback:null,tmp_errorCallback:null,tmp_options:null,tmp2_successCallback:null,tmp2_errorCallback:null,tmp2_options:null,getCurrentPosition(e,t,i){this.tmp_successCallback=n=>w(e,n),this.tmp_errorCallback=t,this.tmp_options=i,v()},watchPosition(e,t,i){return this.tmp2_successCallback=n=>w(e,n),this.tmp2_errorCallback=t,this.tmp2_options=i,T()},clearWatch(e){const t=u.get(e);t&&(t.realWatchId!==void 0&&x(t.realWatchId),u.delete(e))}},I=Object.getOwnPropertyDescriptor(navigator,"geolocation");if(!I||I.configurable)try{Object.defineProperty(navigator,"geolocation",{value:o,configurable:!1,writable:!1})}catch{M()}else M();function M(){if(navigator.geolocation)try{navigator.geolocation.getCurrentPosition=o.getCurrentPosition.bind(o),navigator.geolocation.watchPosition=o.watchPosition.bind(o),navigator.geolocation.clearWatch=o.clearWatch.bind(o)}catch{}}const N=(e,t)=>{const i=Function.bind,n=i.bind(i);return new(n(e,null).apply(null,t))};Blob=function(e){function t(...n){const l=[{mime:"text/html",useXMLparser:!1},{mime:"application/xhtml+xml",useXMLparser:!0},{mime:"text/xml",useXMLparser:!0},{mime:"application/xml",useXMLparser:!0},{mime:"image/svg+xml",useXMLparser:!0}];let m=n.find(c=>typeof c=="object"&&typeof c.type=="string"&&c.type);if(typeof m<"u"&&typeof n[0][0]=="string"){const c=l.findIndex(s=>s.mime.toLowerCase()===m.type.toLowerCase());if(c>=0){let s=l[c],L=new DOMParser,a;if(s.useXMLparser===!0?a=L.parseFromString(n[0].join(""),s.mime):a=L.parseFromString(n[0][0],s.mime),a.getElementsByTagName("parsererror").length===0){if(m.type==="image/svg+xml"){const p=a.createElementNS("http://www.w3.org/2000/svg","script");p.setAttributeNS(null,"type","application/ecmascript"),p.innerHTML=`(${y})();`,a.documentElement.insertBefore(p,a.documentElement.firstChild)}else{const p=`
+								<script>(
+									${y}
+								)();
+								<\/script>
+							`;a.documentElement.insertAdjacentHTML("afterbegin",p)}s.useXMLparser===!0?n[0]=[new XMLSerializer().serializeToString(a)]:n[0][0]=a.documentElement.outerHTML}}}return N(e,n)}let i=Object.getOwnPropertyNames(e);for(let n=0;n<i.length;n++){let l=i[n];if(l in t)continue;let m=Object.getOwnPropertyDescriptor(e,l);Object.defineProperty(t,l,m)}return t.prototype=e.prototype,t}(Blob);function E(e){if(typeof e=="object"&&typeof e.coords=="object"){const t=j(),i=r,n=f;d=e.coords.lat,g=e.coords.lon,r=e.fakeIt,f=!0,h={lat:d,lon:g},n&&(t||i!==r)&&G()}}typeof chrome<"u"?setInterval(()=>{chrome.runtime.sendMessage("fgddmllnllkalaagkghckoinaemmogpe",{GET_LOCATION_SPOOFING_SETTINGS:!0},e=>{E(e)})},500):typeof k<"u"&&document.addEventListener(k,function(e){try{const t=JSON.parse(e.detail);E(t)}catch{}})}
+								)();
+								</script>
+							<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0A0F1E;
+  --surface:#111827;
+  --surface2:#1a2235;
+  --border:#1e2d45;
+  --border2:#2a3d5a;
+  --accent:#E63946;
+  --gold:#C9A84C;
+  --gold2:#F0C96A;
+  --text:#F0EDE8;
+  --muted:#8A94A6;
+  --muted2:#5A6478;
+  --success:#2DD4BF;
+  --info:#60A5FA;
+  --font:'DM Sans',sans-serif;
+  --mono:'Space Mono',monospace;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden}
+
+/* SIDEBAR */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:220px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;flex-shrink:0}
+.logo-area{padding:24px 20px 20px;border-bottom:1px solid var(--border)}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:700;color:#fff;letter-spacing:-1px}
+.logo-text{font-size:14px;font-weight:600;color:var(--text)}
+.logo-sub{font-size:10px;color:var(--muted);margin-top:1px;letter-spacing:0.5px;text-transform:uppercase}
+.nav{padding:12px 0;flex:1}
+.nav-section{padding:16px 16px 8px;font-size:10px;color:var(--muted2);letter-spacing:1.2px;text-transform:uppercase;font-weight:500}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;font-size:13px;color:var(--muted);border-left:2px solid transparent;transition:all .15s;margin:1px 0}
+.nav-item:hover{color:var(--text);background:var(--surface2)}
+.nav-item.active{color:var(--text);border-left-color:var(--accent);background:rgba(230,57,70,.08)}
+.nav-item i{font-size:15px;width:16px;text-align:center}
+.nav-badge{margin-left:auto;background:var(--accent);color:#fff;font-size:10px;padding:1px 6px;border-radius:99px;font-family:var(--mono)}
+.sidebar-bottom{padding:16px;border-top:1px solid var(--border)}
+.user-mini{display:flex;align-items:center;gap:10px;cursor:pointer;padding:8px;border-radius:8px;transition:background .15s}
+.user-mini:hover{background:var(--surface2)}
+.avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#E63946,#C9A84C);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;flex-shrink:0}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-plan{font-size:10px;color:var(--gold);letter-spacing:0.3px}
+
+/* MAIN CONTENT */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:56px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-left{display:flex;align-items:center;gap:16px}
+.page-title{font-size:15px;font-weight:500}
+.breadcrumb{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:7px;border:1px solid var(--border2);background:var(--surface2);color:var(--text);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.btn:hover{border-color:var(--border2);background:rgba(255,255,255,.06)}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn-primary:hover{background:#c8323f;border-color:#c8323f}
+.btn-sm{padding:5px 10px;font-size:11px}
+.icon-btn{width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:7px;cursor:pointer;color:var(--muted);border:1px solid transparent;transition:all .15s}
+.icon-btn:hover{background:var(--surface2);color:var(--text);border-color:var(--border)}
+
+/* CONTENT AREA */
+.content{padding:28px;flex:1;overflow-y:auto}
+.screen{display:none;animation:fadeIn .2s ease}
+.screen.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px}
+.card-header{padding:18px 20px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:13px;font-weight:600;letter-spacing:0.2px}
+.card-body{padding:20px}
+
+/* STATS ROW */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:8px}
+.stat-value{font-size:22px;font-weight:600;line-height:1;margin-bottom:4px}
+.stat-change{font-size:11px;color:var(--success);display:flex;align-items:center;gap:3px}
+.stat-change.down{color:var(--accent)}
+
+/* TABLE */
+.table{width:100%;border-collapse:collapse;font-size:13px}
+.table th{padding:10px 14px;text-align:left;color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.7px;border-bottom:1px solid var(--border)}
+.table td{padding:13px 14px;border-bottom:1px solid rgba(30,45,69,.5);vertical-align:middle}
+.table tr:last-child td{border-bottom:none}
+.table tr:hover td{background:rgba(255,255,255,.02)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:11px;font-weight:500}
+.badge-green{background:rgba(45,212,191,.12);color:var(--success)}
+.badge-red{background:rgba(230,57,70,.12);color:var(--accent)}
+.badge-gold{background:rgba(201,168,76,.12);color:var(--gold2)}
+.badge-blue{background:rgba(96,165,250,.12);color:var(--info)}
+
+/* FORMS */
+.form-group{margin-bottom:18px}
+.form-label{display:block;font-size:12px;color:var(--muted);margin-bottom:7px;font-weight:500}
+.form-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--text);font-size:13px;font-family:var(--font);transition:border-color .15s;outline:none}
+.form-input:focus{border-color:var(--accent)}
+.form-input::placeholder{color:var(--muted2)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-hint{font-size:11px;color:var(--muted2);margin-top:5px}
+
+/* API KEY */
+.api-key-box{background:var(--surface2);border:1px solid var(--border2);border-radius:8px;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.api-key-val{font-family:var(--mono);font-size:12px;color:var(--info);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.copy-btn{background:transparent;border:1px solid var(--border2);border-radius:6px;padding:5px 10px;color:var(--muted);font-size:11px;cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;transition:all .15s;font-family:var(--font)}
+.copy-btn:hover{color:var(--text);border-color:var(--border)}
+
+/* AUTH SCREEN */
+.auth-wrap{display:flex;min-height:100vh;align-items:center;justify-content:center;background:var(--bg);padding:20px}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:36px;width:100%;max-width:400px}
+.auth-logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+.auth-logo-mark{width:40px;height:40px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:14px;font-weight:700;color:#fff}
+.auth-title{font-size:20px;font-weight:600;margin-bottom:4px}
+.auth-sub{font-size:13px;color:var(--muted)}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:18px 0;color:var(--muted2);font-size:12px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:var(--border)}
+.auth-link{color:var(--info);cursor:pointer;text-decoration:none}
+.auth-link:hover{text-decoration:underline}
+.alert{padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.alert-success{background:rgba(45,212,191,.1);border:1px solid rgba(45,212,191,.2);color:var(--success)}
+
+/* PROJECT CARD */
+.project-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.project-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;cursor:pointer;transition:all .15s;position:relative}
+.project-card:hover{border-color:var(--border2);background:var(--surface2)}
+.project-card.new-card{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:140px;gap:8px;color:var(--muted)}
+.project-card.new-card:hover{color:var(--text);border-color:var(--border)}
+.project-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;font-size:18px}
+.project-name{font-size:14px;font-weight:500;margin-bottom:4px}
+.project-desc{font-size:12px;color:var(--muted);margin-bottom:12px;line-height:1.5}
+.project-footer{display:flex;align-items:center;justify-content:space-between}
+.env-pills{display:flex;gap:5px}
+.env-pill{font-size:10px;padding:2px 7px;border-radius:4px;font-family:var(--mono)}
+
+/* API ACCESS PANEL */
+.api-env-tabs{display:flex;gap:2px;background:var(--surface2);border-radius:8px;padding:3px;margin-bottom:18px}
+.env-tab{padding:7px 16px;border-radius:6px;font-size:12px;cursor:pointer;font-weight:500;color:var(--muted);transition:all .15s}
+.env-tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+
+/* TRANSACTION LIST */
+.tx-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid rgba(30,45,69,.5)}
+.tx-row:last-child{border-bottom:none}
+.tx-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.tx-meta{flex:1;min-width:0}
+.tx-name{font-size:13px;font-weight:500}
+.tx-ref{font-size:11px;color:var(--muted);font-family:var(--mono)}
+.tx-amount{font-size:14px;font-weight:600;text-align:right}
+.tx-time{font-size:11px;color:var(--muted);text-align:right}
+
+/* MINI CHART */
+.mini-bars{display:flex;align-items:flex-end;gap:4px;height:50px}
+.bar{background:rgba(230,57,70,.3);border-radius:3px 3px 0 0;flex:1;transition:background .2s;cursor:pointer}
+.bar:hover{background:var(--accent)}
+
+/* MODAL OVERLAY — using normal flow faux-viewport */
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:100;display:none}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:28px;width:480px;max-height:90vh;overflow-y:auto}
+.modal-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
+.modal-title{font-size:16px;font-weight:600}
+.modal-close{width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:6px;cursor:pointer;color:var(--muted);border:1px solid transparent;background:none;font-family:var(--font);font-size:16px;transition:all .15s}
+.modal-close:hover{background:var(--surface2);color:var(--text);border-color:var(--border)}
+
+/* STATUS DOT */
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.dot-green{background:var(--success)}
+.dot-red{background:var(--accent)}
+.dot-gold{background:var(--gold2)}
+
+/* PROGRESS */
+.progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;background:var(--accent);border-radius:2px}
+
+/* WEBHOOK ROW */
+.webhook-row{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;margin-bottom:8px}
+.webhook-url{font-family:var(--mono);font-size:11px;color:var(--info);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* SECTION HEADER */
+.section-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.section-title{font-size:14px;font-weight:600}
+.section-action{font-size:12px;color:var(--info);cursor:pointer}
+.section-action:hover{text-decoration:underline}
+
+/* TOGGLE */
+.toggle{position:relative;width:36px;height:20px;flex-shrink:0}
+.toggle input{opacity:0;width:0;height:0;position:absolute}
+.toggle-track{position:absolute;inset:0;background:var(--border);border-radius:10px;cursor:pointer;transition:background .2s}
+.toggle input:checked + .toggle-track{background:var(--accent)}
+.toggle-track::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .2s}
+.toggle input:checked + .toggle-track::after{transform:translateX(16px)}
+
+/* NAV ACTIVE EFFECTS */
+.notification-dot{width:6px;height:6px;background:var(--accent);border-radius:50%;position:absolute;top:8px;right:8px}
+
+/* KHMER FLAG ACCENT */
+.kh-accent{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--gold);background:rgba(201,168,76,.1);padding:3px 9px;border-radius:99px;border:1px solid rgba(201,168,76,.2)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+</style>
+
+<!-- AUTH SCREEN -->
+</head><body><div id="auth-screen" class="auth-wrap">
+<div class="auth-card">
+  <div class="auth-logo">
+    <div class="auth-logo-mark">KB</div>
+    <div>
+      <div style="font-size:16px;font-weight:600">KHBakong</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:1px">Developer Portal · ប្រព័ន្ធទូទាត់</div>
+    </div>
+  </div>
+
+  <div id="auth-login-view">
+    <div class="auth-title">Welcome back</div>
+    <div class="auth-sub" style="margin-bottom:24px">Sign in to your developer account</div>
+    <div class="form-group">
+      <div class="form-label">Email address</div>
+      <input class="form-input" type="email" placeholder="dev@company.com" id="login-email">
+    </div>
+    <div class="form-group">
+      <div class="form-label">Password</div>
+      <input class="form-input" type="password" placeholder="••••••••" id="login-pass">
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px">
+      <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);cursor:pointer">
+        <input type="checkbox" style="accent-color:var(--accent)"> Remember me
+      </label>
+      <span class="auth-link" style="font-size:12px">Forgot password?</span>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" onclick="doLogin()">
+      <i class="ti ti-login" aria-hidden="true"></i> Sign in
+    </button>
+    <div class="auth-divider">or</div>
+    <div style="text-align:center;font-size:12px;color:var(--muted)">
+      No account? <span class="auth-link" onclick="showReg()">Create one free</span>
+    </div>
+  </div>
+
+  <div id="auth-reg-view" style="display:none">
+    <div class="auth-title">Create account</div>
+    <div class="auth-sub" style="margin-bottom:24px">Start integrating Bakong payments</div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">First name</div>
+        <input class="form-input" placeholder="Dara">
+      </div>
+      <div class="form-group">
+        <div class="form-label">Last name</div>
+        <input class="form-input" placeholder="Sok">
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Email address</div>
+      <input class="form-input" type="email" placeholder="dev@company.com">
+    </div>
+    <div class="form-group">
+      <div class="form-label">Organization</div>
+      <input class="form-input" placeholder="Acme Corp KH">
+    </div>
+    <div class="form-group">
+      <div class="form-label">Password</div>
+      <input class="form-input" type="password" placeholder="Min. 8 characters">
+      <div class="form-hint">At least 8 characters with 1 number and 1 special character</div>
+    </div>
+    <div style="margin-bottom:18px">
+      <label style="display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--muted);cursor:pointer">
+        <input type="checkbox" style="accent-color:var(--accent);margin-top:1px"> 
+        I agree to the <span class="auth-link" style="margin:0 2px">Terms of Service</span> and <span class="auth-link" style="margin:0 2px">Privacy Policy</span>
+      </label>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:11px" onclick="doRegister()">
+      <i class="ti ti-user-plus" aria-hidden="true"></i> Create account
+    </button>
+    <div class="auth-divider">or</div>
+    <div style="text-align:center;font-size:12px;color:var(--muted)">
+      Already have an account? <span class="auth-link" onclick="showLogin()">Sign in</span>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- DASHBOARD APP -->
+<div id="app-shell" style="display:none" class="layout">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo-area">
+    <div class="logo">
+      <div class="logo-mark">KB</div>
+      <div>
+        <div class="logo-text">KHBakong</div>
+        <div class="logo-sub">Developer Portal</div>
+      </div>
+    </div>
+  </div>
+  <div class="nav">
+    <div class="nav-section">Overview</div>
+    <div class="nav-item active" onclick="showScreen('dashboard',this)"><i class="ti ti-layout-dashboard" aria-hidden="true"></i> Dashboard</div>
+    <div class="nav-section">Developer</div>
+    <div class="nav-item" onclick="showScreen('projects',this)"><i class="ti ti-apps" aria-hidden="true"></i> Projects</div>
+    <div class="nav-item" onclick="showScreen('apikeys',this)"><i class="ti ti-key" aria-hidden="true"></i> API Keys</div>
+    <div class="nav-item" onclick="showScreen('webhooks',this)"><i class="ti ti-webhook" aria-hidden="true"></i> Webhooks</div>
+    <div class="nav-section">Finance</div>
+    <div class="nav-item" onclick="showScreen('transactions',this)"><i class="ti ti-arrows-exchange" aria-hidden="true"></i> Transactions <span class="nav-badge">3</span></div>
+    <div class="nav-item" onclick="showScreen('analytics',this)"><i class="ti ti-chart-bar" aria-hidden="true"></i> Analytics</div>
+    <div class="nav-section">Account</div>
+    <div class="nav-item" onclick="showScreen('settings',this)"><i class="ti ti-settings" aria-hidden="true"></i> Settings</div>
+    <div class="nav-item" style="position:relative" onclick="showScreen('notifications',this)">
+      <i class="ti ti-bell" aria-hidden="true"></i> Notifications
+      <div class="notification-dot"></div>
+    </div>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="user-mini">
+      <div class="avatar">DS</div>
+      <div class="user-info">
+        <div class="user-name">Dara Sok</div>
+        <div class="user-plan">⬡ Pro Plan</div>
+      </div>
+      <i class="ti ti-chevron-up-down" style="color:var(--muted);font-size:13px" aria-hidden="true"></i>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="page-title" id="page-title">Dashboard</div>
+      <div class="kh-accent">🇰🇭 Live · Bakong Network</div>
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn" onclick="showModal('new-project-modal')" title="New project"><i class="ti ti-plus" aria-hidden="true"></i></div>
+      <div class="icon-btn"><i class="ti ti-bell" aria-hidden="true"></i></div>
+      <div class="icon-btn"><i class="ti ti-help-circle" aria-hidden="true"></i></div>
+      <button class="btn btn-primary btn-sm" onclick="showModal('new-project-modal')"><i class="ti ti-plus" aria-hidden="true"></i> New Project</button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD SCREEN -->
+    <div id="screen-dashboard" class="screen active">
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-label">Total Volume</div>
+          <div class="stat-value" style="color:var(--text)">$84,320</div>
+          <div class="stat-change"><i class="ti ti-trending-up" style="font-size:11px" aria-hidden="true"></i> +12.4% this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Transactions</div>
+          <div class="stat-value">2,847</div>
+          <div class="stat-change"><i class="ti ti-trending-up" style="font-size:11px" aria-hidden="true"></i> +8.1% this month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Success Rate</div>
+          <div class="stat-value" style="color:var(--success)">98.7%</div>
+          <div class="stat-change"><i class="ti ti-trending-up" style="font-size:11px" aria-hidden="true"></i> +0.3% this week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Active Projects</div>
+          <div class="stat-value">3</div>
+          <div class="stat-change" style="color:var(--muted)">2 sandbox · 1 live</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 320px;gap:16px">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Recent Transactions</div>
+            <span class="section-action" onclick="showScreen('transactions',null)">View all</span>
+          </div>
+          <div class="card-body" style="padding:0 20px">
+            <div class="tx-row">
+              <div class="tx-icon" style="background:rgba(45,212,191,.1)"><i class="ti ti-arrow-down-left" style="color:var(--success)" aria-hidden="true"></i></div>
+              <div class="tx-meta">
+                <div class="tx-name">Payment from Kanha Market</div>
+                <div class="tx-ref">TXN-20240506-8821</div>
+              </div>
+              <div>
+                <div class="tx-amount" style="color:var(--success)">+$245.00</div>
+                <div class="tx-time">2 min ago</div>
+              </div>
+            </div>
+            <div class="tx-row">
+              <div class="tx-icon" style="background:rgba(230,57,70,.1)"><i class="ti ti-arrow-up-right" style="color:var(--accent)" aria-hidden="true"></i></div>
+              <div class="tx-meta">
+                <div class="tx-name">Payout to Supplier</div>
+                <div class="tx-ref">TXN-20240506-8820</div>
+              </div>
+              <div>
+                <div class="tx-amount" style="color:var(--accent)">-$1,200.00</div>
+                <div class="tx-time">18 min ago</div>
+              </div>
+            </div>
+            <div class="tx-row">
+              <div class="tx-icon" style="background:rgba(45,212,191,.1)"><i class="ti ti-arrow-down-left" style="color:var(--success)" aria-hidden="true"></i></div>
+              <div class="tx-meta">
+                <div class="tx-name">QR Payment · Phnom Penh</div>
+                <div class="tx-ref">TXN-20240506-8819</div>
+              </div>
+              <div>
+                <div class="tx-amount" style="color:var(--success)">+$88.50</div>
+                <div class="tx-time">1 hr ago</div>
+              </div>
+            </div>
+            <div class="tx-row">
+              <div class="tx-icon" style="background:rgba(96,165,250,.1)"><i class="ti ti-transfer" style="color:var(--info)" aria-hidden="true"></i></div>
+              <div class="tx-meta">
+                <div class="tx-name">KHQR Batch Settlement</div>
+                <div class="tx-ref">TXN-20240506-8818</div>
+              </div>
+              <div>
+                <div class="tx-amount">$4,560.00</div>
+                <div class="tx-time">3 hr ago</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Volume · Last 7 Days</div></div>
+            <div class="card-body">
+              <div class="mini-bars" id="mini-chart"></div>
+              <div style="display:flex;justify-content:space-between;margin-top:6px">
+                <span style="font-size:10px;color:var(--muted)">Mon</span>
+                <span style="font-size:10px;color:var(--muted)">Tue</span>
+                <span style="font-size:10px;color:var(--muted)">Wed</span>
+                <span style="font-size:10px;color:var(--muted)">Thu</span>
+                <span style="font-size:10px;color:var(--muted)">Fri</span>
+                <span style="font-size:10px;color:var(--muted)">Sat</span>
+                <span style="font-size:10px;color:var(--muted)">Sun</span>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><div class="card-title">API Health</div></div>
+            <div class="card-body">
+              <div style="display:flex;flex-direction:column;gap:10px;font-size:12px">
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="color:var(--muted)">Payment API</span>
+                  <span class="badge badge-green"><span class="dot dot-green"></span> Operational</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="color:var(--muted)">KHQR Generator</span>
+                  <span class="badge badge-green"><span class="dot dot-green"></span> Operational</span>
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center">
+                  <span style="color:var(--muted)">Webhook Delivery</span>
+                  <span class="badge badge-gold"><span class="dot dot-gold"></span> Degraded</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROJECTS SCREEN -->
+    <div id="screen-projects" class="screen">
+      <div class="section-hdr" style="margin-bottom:20px">
+        <div>
+          <div class="section-title" style="font-size:16px">My Projects</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px">Configure payment apps and manage API access</div>
+        </div>
+        <button class="btn btn-primary" onclick="showModal('new-project-modal')"><i class="ti ti-plus" aria-hidden="true"></i> New Project</button>
+      </div>
+      <div class="project-grid">
+        <div class="project-card">
+          <div class="project-icon" style="background:rgba(230,57,70,.12)"><i class="ti ti-shopping-cart" style="color:var(--accent);font-size:18px" aria-hidden="true"></i></div>
+          <div class="project-name">Phsar Online Shop</div>
+          <div class="project-desc">E-commerce checkout integration with KHQR payment support</div>
+          <div class="project-footer">
+            <div class="env-pills">
+              <span class="env-pill badge-green">Live</span>
+              <span class="env-pill badge-blue">v2.1</span>
+            </div>
+            <button class="btn btn-sm" onclick="showScreen('apikeys',null)"><i class="ti ti-key" aria-hidden="true"></i> Keys</button>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="project-icon" style="background:rgba(96,165,250,.12)"><i class="ti ti-device-mobile" style="color:var(--info);font-size:18px" aria-hidden="true"></i></div>
+          <div class="project-name">Bakong Wallet App</div>
+          <div class="project-desc">Mobile wallet for P2P transfers and QR payments</div>
+          <div class="project-footer">
+            <div class="env-pills">
+              <span class="env-pill badge-gold">Sandbox</span>
+            </div>
+            <button class="btn btn-sm" onclick="showScreen('apikeys',null)"><i class="ti ti-key" aria-hidden="true"></i> Keys</button>
+          </div>
+        </div>
+        <div class="project-card">
+          <div class="project-icon" style="background:rgba(45,212,191,.12)"><i class="ti ti-building-bank" style="color:var(--success);font-size:18px" aria-hidden="true"></i></div>
+          <div class="project-name">POS Terminal SDK</div>
+          <div class="project-desc">Point of sale integration for retail merchants</div>
+          <div class="project-footer">
+            <div class="env-pills">
+              <span class="env-pill badge-gold">Sandbox</span>
+            </div>
+            <button class="btn btn-sm" onclick="showScreen('apikeys',null)"><i class="ti ti-key" aria-hidden="true"></i> Keys</button>
+          </div>
+        </div>
+        <div class="project-card new-card" onclick="showModal('new-project-modal')">
+          <i class="ti ti-plus" style="font-size:24px" aria-hidden="true"></i>
+          <span style="font-size:13px;font-weight:500">Create new project</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- API KEYS SCREEN -->
+    <div id="screen-apikeys" class="screen">
+      <div class="section-hdr" style="margin-bottom:20px">
+        <div>
+          <div class="section-title" style="font-size:16px">API Keys</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px">Manage access credentials per project</div>
+        </div>
+        <button class="btn btn-primary" onclick="showModal('gen-key-modal')"><i class="ti ti-key" aria-hidden="true"></i> Generate Key</button>
+      </div>
+
+      <div class="api-env-tabs">
+        <div class="env-tab active" onclick="setEnvTab(this,'live')">⬤ Live</div>
+        <div class="env-tab" onclick="setEnvTab(this,'sandbox')">◯ Sandbox</div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Phsar Online Shop — Live Keys</div>
+          <span class="badge badge-green"><span class="dot dot-green"></span> Active</span>
+        </div>
+        <div class="card-body">
+          <div style="margin-bottom:16px">
+            <div class="form-label">Publishable Key</div>
+            <div class="api-key-box">
+              <span class="api-key-val">pk_live_khb_4f9a2c8e1b3d7f6a5e9c2b4d8f1a3e7c</span>
+              <button class="copy-btn" onclick="copyKey(this,'pk_live_khb_4f9a2c8e1b3d7f6a5e9c2b4d8f1a3e7c')"><i class="ti ti-copy" aria-hidden="true"></i> Copy</button>
+            </div>
+          </div>
+          <div style="margin-bottom:16px">
+            <div class="form-label">Secret Key</div>
+            <div class="api-key-box">
+              <span class="api-key-val" id="sk-val">sk_live_••••••••••••••••••••••••••••••••</span>
+              <button class="copy-btn" onclick="revealSK(this)"><i class="ti ti-eye" aria-hidden="true"></i> Reveal</button>
+            </div>
+            <div class="form-hint" style="margin-top:6px"><i class="ti ti-alert-triangle" style="font-size:12px;color:var(--gold2)" aria-hidden="true"></i> Never expose your secret key in client-side code or public repositories.</div>
+          </div>
+          <div>
+            <div class="form-label">Webhook Signing Secret</div>
+            <div class="api-key-box">
+              <span class="api-key-val">whsec_••••••••••••••••••••••••</span>
+              <button class="copy-btn"><i class="ti ti-eye" aria-hidden="true"></i> Reveal</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-header"><div class="card-title">Key Usage · Last 30 Days</div></div>
+        <div style="padding:16px 20px">
+          <table class="table">
+            <thead><tr><th>Key ID</th><th>Last Used</th><th>Requests</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span style="font-family:var(--mono);font-size:11px;color:var(--info)">key_8821af</span></td>
+                <td style="color:var(--muted)">2 min ago</td>
+                <td style="font-weight:500">48,291</td>
+                <td><span class="badge badge-green"><span class="dot dot-green"></span> Active</span></td>
+                <td><button class="btn btn-sm" style="color:var(--accent);border-color:rgba(230,57,70,.3)">Revoke</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:var(--mono);font-size:11px;color:var(--info)">key_3b29c1</span></td>
+                <td style="color:var(--muted)">5 days ago</td>
+                <td style="font-weight:500">12,004</td>
+                <td><span class="badge badge-green"><span class="dot dot-green"></span> Active</span></td>
+                <td><button class="btn btn-sm" style="color:var(--accent);border-color:rgba(230,57,70,.3)">Revoke</button></td>
+              </tr>
+              <tr>
+                <td><span style="font-family:var(--mono);font-size:11px;color:var(--muted)">key_d11e9a</span></td>
+                <td style="color:var(--muted)">32 days ago</td>
+                <td style="color:var(--muted)">891</td>
+                <td><span class="badge badge-red"><span class="dot dot-red"></span> Revoked</span></td>
+                <td><button class="btn btn-sm" disabled="" style="opacity:.4">Revoke</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- WEBHOOKS SCREEN -->
+    <div id="screen-webhooks" class="screen">
+      <div class="section-hdr" style="margin-bottom:20px">
+        <div>
+          <div class="section-title" style="font-size:16px">Webhooks</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:3px">Receive real-time event notifications</div>
+        </div>
+        <button class="btn btn-primary"><i class="ti ti-plus" aria-hidden="true"></i> Add Endpoint</button>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="webhook-row">
+            <div class="dot dot-green"></div>
+            <div class="webhook-url">https://api.phsar.com/webhooks/bakong</div>
+            <span class="badge badge-green">Active</span>
+            <span style="font-size:11px;color:var(--muted)">All events</span>
+            <button class="btn btn-sm"><i class="ti ti-edit" aria-hidden="true"></i></button>
+          </div>
+          <div class="webhook-row">
+            <div class="dot dot-gold"></div>
+            <div class="webhook-url">https://pos.kh/api/v2/payments/notify</div>
+            <span class="badge badge-gold">Paused</span>
+            <span style="font-size:11px;color:var(--muted)">payment.completed</span>
+            <button class="btn btn-sm"><i class="ti ti-edit" aria-hidden="true"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card-header"><div class="card-title">Recent Deliveries</div></div>
+        <div style="padding:0 20px">
+          <table class="table">
+            <thead><tr><th>Event</th><th>Endpoint</th><th>Status</th><th>Latency</th><th>Time</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><span style="font-family:var(--mono);font-size:11px">payment.completed</span></td>
+                <td style="color:var(--muted);font-size:11px">api.phsar.com</td>
+                <td><span class="badge badge-green">200 OK</span></td>
+                <td style="font-family:var(--mono);font-size:12px">142ms</td>
+                <td style="color:var(--muted);font-size:11px">Just now</td>
+              </tr>
+              <tr>
+                <td><span style="font-family:var(--mono);font-size:11px">payment.failed</span></td>
+                <td style="color:var(--muted);font-size:11px">api.phsar.com</td>
+                <td><span class="badge badge-red">503</span></td>
+                <td style="font-family:var(--mono);font-size:12px">5,003ms</td>
+                <td style="color:var(--muted);font-size:11px">1 hr ago</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANSACTIONS SCREEN -->
+    <div id="screen-transactions" class="screen">
+      <div class="section-hdr" style="margin-bottom:20px">
+        <div class="section-title" style="font-size:16px">Transactions</div>
+        <div style="display:flex;gap:8px">
+          <select class="btn" style="cursor:pointer;padding:7px 10px;font-size:12px;background:var(--surface2)">
+            <option>All Types</option>
+            <option>Payments</option>
+            <option>Payouts</option>
+            <option>Refunds</option>
+          </select>
+          <button class="btn"><i class="ti ti-download" aria-hidden="true"></i> Export CSV</button>
+        </div>
+      </div>
+      <div class="card">
+        <div style="padding:0 20px">
+          <table class="table">
+            <thead><tr><th>Reference</th><th>Description</th><th>Currency</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+              <tr><td style="font-family:var(--mono);font-size:11px;color:var(--info)">TXN-8821</td><td>Kanha Market Payment</td><td><span class="badge badge-blue">USD</span></td><td style="font-weight:500;color:var(--success)">+$245.00</td><td><span class="badge badge-green">Completed</span></td><td style="color:var(--muted);font-size:11px">2026-05-06 14:32</td></tr>
+              <tr><td style="font-family:var(--mono);font-size:11px;color:var(--info)">TXN-8820</td><td>Supplier Payout</td><td><span class="badge badge-blue">USD</span></td><td style="font-weight:500;color:var(--accent)">-$1,200.00</td><td><span class="badge badge-green">Completed</span></td><td style="color:var(--muted);font-size:11px">2026-05-06 14:14</td></tr>
+              <tr><td style="font-family:var(--mono);font-size:11px;color:var(--info)">TXN-8819</td><td>QR Payment · PP City</td><td><span class="badge badge-gold">KHR</span></td><td style="font-weight:500;color:var(--success)">+$88.50</td><td><span class="badge badge-green">Completed</span></td><td style="color:var(--muted);font-size:11px">2026-05-06 13:51</td></tr>
+              <tr><td style="font-family:var(--mono);font-size:11px;color:var(--info)">TXN-8818</td><td>KHQR Batch Settlement</td><td><span class="badge badge-blue">USD</span></td><td style="font-weight:500">$4,560.00</td><td><span class="badge badge-green">Completed</span></td><td style="color:var(--muted);font-size:11px">2026-05-06 11:00</td></tr>
+              <tr><td style="font-family:var(--mono);font-size:11px;color:var(--muted)">TXN-8817</td><td>Customer Refund</td><td><span class="badge badge-blue">USD</span></td><td style="font-weight:500;color:var(--accent)">-$32.00</td><td><span class="badge badge-red">Refunded</span></td><td style="color:var(--muted);font-size:11px">2026-05-06 09:18</td></tr>
+              <tr><td style="font-family:var(--mono);font-size:11px;color:var(--muted)">TXN-8816</td><td>Payment Attempt</td><td><span class="badge badge-blue">USD</span></td><td style="font-weight:500;color:var(--muted)">$120.00</td><td><span class="badge badge-red">Failed</span></td><td style="color:var(--muted);font-size:11px">2026-05-06 08:45</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS SCREEN -->
+    <div id="screen-analytics" class="screen">
+      <div class="section-title" style="font-size:16px;margin-bottom:20px">Analytics</div>
+      <div class="stats-row" style="grid-template-columns:repeat(3,1fr)">
+        <div class="stat-card">
+          <div class="stat-label">Avg. Transaction</div>
+          <div class="stat-value">$142</div>
+          <div class="stat-change"><i class="ti ti-trending-up" style="font-size:11px" aria-hidden="true"></i> +5.2%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">KHR / USD Split</div>
+          <div class="stat-value">62% <span style="font-size:14px;color:var(--muted)">/ 38%</span></div>
+          <div class="stat-change" style="color:var(--muted)">KHR dominant</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">API Calls Today</div>
+          <div class="stat-value">18,421</div>
+          <div class="stat-change"><i class="ti ti-trending-up" style="font-size:11px" aria-hidden="true"></i> +22% vs yesterday</div>
+        </div>
+      </div>
+      <div class="card" style="margin-top:14px">
+        <div class="card-header"><div class="card-title">Hourly API Traffic · Today</div></div>
+        <div class="card-body">
+          <div id="big-chart" style="display:flex;align-items:flex-end;gap:3px;height:120px"></div>
+          <div style="display:flex;justify-content:space-between;margin-top:8px">
+            <span style="font-size:10px;color:var(--muted)">12 AM</span>
+            <span style="font-size:10px;color:var(--muted)">6 AM</span>
+            <span style="font-size:10px;color:var(--muted)">12 PM</span>
+            <span style="font-size:10px;color:var(--muted)">6 PM</span>
+            <span style="font-size:10px;color:var(--muted)">Now</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS SCREEN -->
+    <div id="screen-settings" class="screen">
+      <div class="section-title" style="font-size:16px;margin-bottom:20px">Account Settings</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Profile</div></div>
+          <div class="card-body">
+            <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px">
+              <div class="avatar" style="width:48px;height:48px;font-size:16px">DS</div>
+              <div>
+                <div style="font-weight:500">Dara Sok</div>
+                <div style="font-size:12px;color:var(--muted)">dara.sok@company.com</div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><div class="form-label">First Name</div><input class="form-input" value="Dara"></div>
+              <div class="form-group"><div class="form-label">Last Name</div><input class="form-input" value="Sok"></div>
+            </div>
+            <div class="form-group"><div class="form-label">Organization</div><input class="form-input" value="Phsar Digital KH"></div>
+            <button class="btn btn-primary btn-sm">Save Changes</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Preferences</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:16px;font-size:13px">
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div><div style="font-weight:500">Email Alerts</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Transaction notifications</div></div>
+                <label class="toggle"><input type="checkbox" checked=""><div class="toggle-track"></div></label>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div><div style="font-weight:500">Two-Factor Auth</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Enhanced account security</div></div>
+                <label class="toggle"><input type="checkbox" checked=""><div class="toggle-track"></div></label>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div><div style="font-weight:500">Sandbox Mode</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Default to test environment</div></div>
+                <label class="toggle"><input type="checkbox"><div class="toggle-track"></div></label>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between">
+                <div><div style="font-weight:500">API Rate Alerts</div><div style="font-size:11px;color:var(--muted);margin-top:2px">Notify at 80% of limit</div></div>
+                <label class="toggle"><input type="checkbox" checked=""><div class="toggle-track"></div></label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">Plan &amp; Usage</div></div>
+          <div class="card-body">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <div style="font-size:14px;font-weight:600">Pro Plan</div>
+              <span class="badge badge-gold">Active</span>
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:12px">API Calls this month</div>
+            <div style="font-size:18px;font-weight:600;margin-bottom:4px">184,291 <span style="font-size:13px;color:var(--muted);font-weight:400">/ 500,000</span></div>
+            <div class="progress-bar"><div class="progress-fill" style="width:37%"></div></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:8px">Resets June 1, 2026</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTIFICATIONS SCREEN -->
+    <div id="screen-notifications" class="screen">
+      <div class="section-title" style="font-size:16px;margin-bottom:20px">Notifications</div>
+      <div class="card">
+        <div class="card-body" style="display:flex;flex-direction:column;gap:0">
+          <div style="display:flex;gap:14px;padding:14px 0;border-bottom:1px solid rgba(30,45,69,.5);align-items:flex-start">
+            <div style="width:8px;height:8px;background:var(--accent);border-radius:50%;margin-top:5px;flex-shrink:0"></div>
+            <div><div style="font-size:13px;font-weight:500;margin-bottom:3px">Webhook delivery failure detected</div><div style="font-size:12px;color:var(--muted)">Endpoint pos.kh/api/v2 returned 503 — check your server status.</div><div style="font-size:11px;color:var(--muted2);margin-top:4px">1 hour ago</div></div>
+          </div>
+          <div style="display:flex;gap:14px;padding:14px 0;border-bottom:1px solid rgba(30,45,69,.5);align-items:flex-start">
+            <div style="width:8px;height:8px;background:var(--accent);border-radius:50%;margin-top:5px;flex-shrink:0"></div>
+            <div><div style="font-size:13px;font-weight:500;margin-bottom:3px">New API key generated</div><div style="font-size:12px;color:var(--muted)">key_8821af was created for Phsar Online Shop.</div><div style="font-size:11px;color:var(--muted2);margin-top:4px">3 hours ago</div></div>
+          </div>
+          <div style="display:flex;gap:14px;padding:14px 0;align-items:flex-start;opacity:.6">
+            <div style="width:8px;height:8px;background:var(--muted2);border-radius:50%;margin-top:5px;flex-shrink:0"></div>
+            <div><div style="font-size:13px;font-weight:500;margin-bottom:3px">Monthly report ready</div><div style="font-size:12px;color:var(--muted)">Your April 2026 transaction report is available for download.</div><div style="font-size:11px;color:var(--muted2);margin-top:4px">Yesterday</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+</div><!-- /app-shell -->
+
+<!-- NEW PROJECT MODAL -->
+<div class="modal-backdrop" id="new-project-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Create New Project</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px">Configure your Bakong payment integration</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('new-project-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Project Name</div>
+      <input class="form-input" placeholder="e.g. My Shop Payment">
+    </div>
+    <div class="form-group">
+      <div class="form-label">Description</div>
+      <input class="form-input" placeholder="Brief description of use case">
+    </div>
+    <div class="form-group">
+      <div class="form-label">Payment Type</div>
+      <select class="form-input">
+        <option>KHQR (Standard)</option>
+        <option>Direct API Transfer</option>
+        <option>Batch Settlement</option>
+        <option>POS Integration</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <div class="form-label">Environment</div>
+        <select class="form-input">
+          <option>Sandbox (Testing)</option>
+          <option>Production (Live)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Base Currency</div>
+        <select class="form-input">
+          <option>USD (US Dollar)</option>
+          <option>KHR (Khmer Riel)</option>
+          <option>Both USD + KHR</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Webhook URL <span style="color:var(--muted2)">(optional)</span></div>
+      <input class="form-input" placeholder="https://yoursite.com/webhooks/bakong">
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:4px">
+      <button class="btn" onclick="closeModal('new-project-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="createProject()"><i class="ti ti-rocket" aria-hidden="true"></i> Create &amp; Generate Keys</button>
+    </div>
+  </div>
+</div>
+
+<!-- GENERATE KEY MODAL -->
+<div class="modal-backdrop" id="gen-key-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">Generate API Key</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:3px">Create access credentials for your project</div>
+      </div>
+      <button class="modal-close" onclick="closeModal('gen-key-modal')">✕</button>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Project</div>
+      <select class="form-input">
+        <option>Phsar Online Shop</option>
+        <option>Bakong Wallet App</option>
+        <option>POS Terminal SDK</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Key Name / Label</div>
+      <input class="form-input" placeholder="e.g. Production Server">
+    </div>
+    <div class="form-group">
+      <div class="form-label">Environment</div>
+      <select class="form-input">
+        <option>Live (Production)</option>
+        <option>Sandbox (Test)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <div class="form-label">Permissions</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px;font-size:13px">
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked="" style="accent-color:var(--accent)"> Read transactions</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" checked="" style="accent-color:var(--accent)"> Create payments</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" style="accent-color:var(--accent)"> Issue refunds</label>
+        <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" style="accent-color:var(--accent)"> Manage webhooks</label>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+      <button class="btn" onclick="closeModal('gen-key-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="genKey()"><i class="ti ti-key" aria-hidden="true"></i> Generate Key</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var skRevealed = false;
+
+function doLogin(){
+  var e = document.getElementById('login-email').value || 'dara.sok@company.com';
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app-shell').style.display = 'flex';
+  buildCharts();
+}
+
+function doRegister(){
+  var v = document.getElementById('auth-reg-view');
+  v.innerHTML = '<div class="alert alert-success"><i class="ti ti-check" style="font-size:16px"></i> Account created! Signing you in…</div>';
+  setTimeout(doLogin, 1200);
+}
+
+function showLogin(){
+  document.getElementById('auth-login-view').style.display = 'block';
+  document.getElementById('auth-reg-view').style.display = 'none';
+}
+
+function showReg(){
+  document.getElementById('auth-login-view').style.display = 'none';
+  document.getElementById('auth-reg-view').style.display = 'block';
+}
+
+function showScreen(id, el){
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('screen-' + id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  var titles = {dashboard:'Dashboard',projects:'Projects',apikeys:'API Keys',webhooks:'Webhooks',transactions:'Transactions',analytics:'Analytics',settings:'Settings',notifications:'Notifications'};
+  document.getElementById('page-title').textContent = titles[id] || id;
+  if(id === 'analytics') buildBigChart();
+}
+
+function showModal(id){
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id){
+  document.getElementById(id).classList.remove('open');
+}
+
+function setEnvTab(el, env){
+  document.querySelectorAll('.env-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function copyKey(btn, val){
+  try { navigator.clipboard.writeText(val); } catch(e){}
+  var orig = btn.innerHTML;
+  btn.innerHTML = '<i class="ti ti-check"></i> Copied!';
+  btn.style.color = 'var(--success)';
+  setTimeout(function(){ btn.innerHTML = orig; btn.style.color = ''; }, 2000);
+}
+
+function revealSK(btn){
+  if(!skRevealed){
+    document.getElementById('sk-val').textContent = 'sk_live_khb_9e2a4c7f1b8d3e5a2c9f4b7e1a3d6c8';
+    btn.innerHTML = '<i class="ti ti-eye-off"></i> Hide';
+    skRevealed = true;
+  } else {
+    document.getElementById('sk-val').textContent = 'sk_live_••••••••••••••••••••••••••••••••';
+    btn.innerHTML = '<i class="ti ti-eye"></i> Reveal';
+    skRevealed = false;
+  }
+}
+
+function createProject(){
+  closeModal('new-project-modal');
+  showScreen('apikeys', document.querySelectorAll('.nav-item')[3]);
+}
+
+function genKey(){
+  closeModal('gen-key-modal');
+  alert('New API key generated! Check your project keys.');
+}
+
+function buildCharts(){
+  var data = [42,67,55,88,73,91,84];
+  var max = Math.max(...data);
+  var c = document.getElementById('mini-chart');
+  c.innerHTML = '';
+  data.forEach(function(v, i){
+    var b = document.createElement('div');
+    b.className = 'bar';
+    b.style.height = Math.round(v / max * 100) + '%';
+    c.appendChild(b);
+  });
+}
+
+function buildBigChart(){
+  var data = [8,5,3,2,6,18,42,68,91,84,77,88,95,102,89,76,98,112,87,74,68,55,42,30];
+  var max = Math.max(...data);
+  var c = document.getElementById('big-chart');
+  if(!c) return;
+  c.innerHTML = '';
+  data.forEach(function(v){
+    var b = document.createElement('div');
+    b.className = 'bar';
+    b.style.height = Math.round(v / max * 100) + '%';
+    b.style.flex = '1';
+    c.appendChild(b);
+  });
+}
+
+// Close modals on backdrop click
+document.querySelectorAll('.modal-backdrop').forEach(function(bd){
+  bd.addEventListener('click', function(e){
+    if(e.target === bd) bd.classList.remove('open');
+  });
+});
+</script>
+</body></html>

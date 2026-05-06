@@ -1,0 +1,123 @@
+{% extends "layouts/app_console.html" %}
+{% block project_sidebar_links %}
+{% set nav_active = 'integrate' %}
+{% include "app/_console_project_sidebar.html" %}
+{% endblock %}
+{% block title %}API &amp; integrate — {{ app.app_name }}{% endblock %}
+{% block page_title %}API &amp; integrate{% endblock %}
+{% from "components/integration_copy.html" import copy_field, masked_credential_row %}
+
+{% block console_content %}
+{% set api_root = request.url_root.rstrip('/') ~ '/api/v1' %}
+<div class="proj-console-stack">
+
+  {% if app.status == 'approved' %}
+  <div class="app-card integ-cred-card">
+    <div class="integ-cred-card-hd">
+      <div>
+        <h2 class="proj-console-card-title integ-cred-card-title">Credentials</h2>
+        <p class="integ-cred-card-sub">Integration UUID and key prefix stay masked; <strong>Copy</strong> puts the real value on the clipboard. The full API secret is shown only once after you rotate below.</p>
+      </div>
+    </div>
+    <div class="integ-cred-rows">
+      {% if app.integration_public_id %}
+      {{ masked_credential_row(
+        "Integration UUID",
+        app.integration_public_id[:8] ~ '…' ~ app.integration_public_id[-4:],
+        'integ-uuid-' ~ (app.id | string),
+        app.integration_public_id
+      ) }}
+      {% endif %}
+      {% if active_key_prefix %}
+      {{ masked_credential_row(
+        "API key (prefix)",
+        active_key_prefix[:8] ~ '••••••••',
+        'integ-kp-' ~ (app.id | string),
+        active_key_prefix
+      ) }}
+      {% else %}
+      <div class="integ-cred-row integ-cred-row--empty">
+        <span class="integ-cred-label">API key</span>
+        <p class="integ-cred-empty-msg">No active key yet. Rotate below to create one and copy the full secret.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="app-card" style="padding: 20px">
+    <h2 class="proj-console-card-title">API key rotation</h2>
+    <p class="auth-sub" style="margin-top: 0">Issues a <strong>new</strong> secret and <strong>revokes all existing keys</strong>. Copy the new value immediately — it is shown only once.</p>
+
+    {% if revealed_api_key %}
+    <div class="integ-reveal-banner" role="status" style="margin-top: 14px">
+      <div class="integ-reveal-banner-hd">
+        <i class="fa-solid fa-key"></i>
+        <strong>New API key — copy now</strong>
+      </div>
+      <p class="auth-sub" style="margin: 6px 0 10px">Store it in your vault or environment. It will not appear here again.</p>
+      {{ copy_field("API key", "ig-new-key-int", revealed_api_key) }}
+    </div>
+    {% endif %}
+
+    <form
+      method="post"
+      action="{{ url_for('web.developer_app_create_api_key', app_id=app.id) }}"
+      style="margin-top: 16px"
+      onsubmit="return confirm('Rotate API key? All current keys for this project will stop working immediately.');"
+    >
+      <input type="hidden" name="next" value="integrate" />
+      <button type="submit" class="app-btn-primary" style="width: auto; padding: 9px 16px; font-size: 13px">
+        <i class="fa-solid fa-rotate"></i> Rotate API key
+      </button>
+    </form>
+  </div>
+  {% else %}
+  <div class="dash-alert dash-alert--warn">
+    <i class="fa-solid fa-key"></i>
+    <div>
+      <strong>Credentials after approval</strong>
+      <span>Once this project is approved, you can copy the integration UUID, rotate an API key, and use the sandbox examples below.</span>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="app-card" style="padding: 20px">
+    <h2 class="proj-console-card-title">How to integrate</h2>
+    <ol class="proj-console-list proj-integrate-guide">
+      <li>Copy <strong>Integration UUID</strong> from the credentials card above (after approval).</li>
+      <li>Configure the Bakong gateway under <a href="{{ url_for('web.developer_app_settings', app_id=app.id, tab='gateway') }}" style="color: var(--app-info); font-weight: 600">Config &amp; security → Gateway</a>.</li>
+      <li>Call the API from your <strong>backend</strong> with <code class="proj-console-code">X-API-Key: &lt;secret&gt;</code> — never ship the secret to the browser.</li>
+      <li>For browser access to <code class="proj-console-code">/api/v1</code>, ask your operator to allowlist <span style="color: var(--app-info)">{{ app.site_origin }}</span> for CORS.</li>
+    </ol>
+  </div>
+
+  <div class="app-card" style="padding: 20px">
+    <h2 class="proj-console-card-title">Test API (this environment)</h2>
+    <p class="auth-sub" style="margin-top: 0">Use this base URL as your sandbox for this deployment. Send a valid <code class="proj-console-code">X-API-Key</code> from a key you rotated above.</p>
+    <p style="margin: 0; font-family: var(--app-mono); font-size: 12px; color: var(--app-info); word-break: break-all"><strong>Base:</strong> {{ api_root }}</p>
+  </div>
+
+  <div class="app-card" style="padding: 20px">
+    <h2 class="proj-console-card-title">Sandbox: create payment QR</h2>
+    <p class="auth-sub" style="margin-top: 0"><code class="proj-console-code">POST {{ api_root }}/qr</code> · JSON body</p>
+    <pre class="portal-code-block" style="margin-top: 14px">curl -sS -X POST "{{ api_root }}/qr" \
+  -H "Content-Type: application/json" \
+  -H "X-API-Key: YOUR_API_KEY_AFTER_ROTATION" \
+  -d '{
+    "bank_account": "0000000000",
+    "merchant_name": "Sandbox Store",
+    "merchant_city": "Phnom Penh",
+    "amount": 0.01,
+    "currency": "USD"
+  }'</pre>
+  </div>
+
+  <div class="app-card" style="padding: 20px">
+    <h2 class="proj-console-card-title">Sandbox: payment status</h2>
+    <p class="auth-sub" style="margin-top: 0"><code class="proj-console-code">GET {{ api_root }}/payments/&lt;md5&gt;/status</code></p>
+    <p class="auth-sub" style="margin-top: 6px"><code class="proj-console-code">GET {{ api_root }}/payments/&lt;md5&gt;</code></p>
+    <pre class="portal-code-block" style="margin-top: 14px">curl -sS "{{ api_root }}/payments/MD5_FROM_QR_RESPONSE/status" \
+  -H "X-API-Key: YOUR_API_KEY_AFTER_ROTATION"</pre>
+  </div>
+</div>
+{% endblock %}

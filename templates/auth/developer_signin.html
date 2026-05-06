@@ -1,0 +1,37 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Developer sign in — Bakong Pay{% endblock %}
+{% block content %}
+{% from "components/brand.html" import logo_mark %}
+{% from "components/forms.html" import field_class, btn_primary %}
+<div class="auth-card">
+  <div class="auth-logo">
+    <div class="auth-logo-mark">{{ logo_mark("h-10 w-10 rounded-[10px]", "h-6 w-6") }}</div>
+    <div>
+      <div class="auth-title" style="margin-bottom: 0">Welcome back</div>
+      <div class="auth-sub" style="margin-top: 2px">Sign in to your developer account</div>
+    </div>
+  </div>
+
+  <form method="post" action="{{ url_for('web.developer_login') }}" class="space-y-0">
+    {% set nxt = request.args.get('next') %}
+    {% if nxt %}
+    <input type="hidden" name="next" value="{{ nxt }}" />
+    {% endif %}
+    <div class="form-group">
+      <label class="form-label" for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required class="{{ field_class() }}" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required class="{{ field_class() }}" />
+    </div>
+    <button type="submit" style="margin-top: 24px;" class="{{ btn_primary() }}">Sign in</button>
+  </form>
+
+  <div class="auth-divider">or</div>
+  <p style="text-align: center; font-size: 12px; color: var(--app-text-muted)">
+    No account?
+    <a href="{{ url_for('web.register_account') }}" class="auth-link">Create one</a>
+  </p>
+</div>
+{% endblock %}

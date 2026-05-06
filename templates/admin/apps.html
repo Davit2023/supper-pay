@@ -1,0 +1,109 @@
+{% extends "layouts/admin_console.html" %}
+{% from "components/app_status.html" import status_badge %}
+{% block title %}API providers &amp; apps — Bakong Pay{% endblock %}
+{% block admin_header_title %}API providers &amp; apps{% endblock %}
+{% block content %}
+<div class="admin-page admin-page--wide admin-apps-page">
+  {% if revealed %}
+  <div class="admin-key-reveal">
+    <strong>New API key — copy now</strong>
+    <code>{{ revealed }}</code>
+  </div>
+  {% endif %}
+
+  <div class="admin-filters-bar" role="tablist" aria-label="Filter by status">
+    <a href="{{ url_for('web.apps_list') }}" class="admin-filter {% if not status_filter %}is-active{% endif %}">All</a>
+    <a href="{{ url_for('web.apps_list', status='pending') }}" class="admin-filter {% if status_filter == 'pending' %}is-active{% endif %}">Pending</a>
+    <a href="{{ url_for('web.apps_list', status='approved') }}" class="admin-filter {% if status_filter == 'approved' %}is-active{% endif %}">Approved</a>
+    <a href="{{ url_for('web.apps_list', status='rejected') }}" class="admin-filter {% if status_filter == 'rejected' %}is-active{% endif %}">Rejected</a>
+  </div>
+
+  {% if apps %}
+  <div class="admin-dt-surface admin-dt-surface--apps">
+    <table
+      class="admin-dt admin-dt-apps-list display"
+      style="width: 100%"
+      data-admin-dt-apps-list="1"
+    >
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>App</th>
+          <th>Domain</th>
+          <th>Total requests</th>
+          <th title="Last time an API key was issued for this app">Last key rotation</th>
+          <th>Status</th>
+          <th class="admin-dt-col-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in apps %}
+        {% set n_req = app_request_counts.get(a.id, 0) %}
+        {% set last_rot = app_last_key_created.get(a.id) %}
+        <tr>
+          <td data-order="{{ a.id }}"><code class="admin-code-inline">{{ a.id }}</code></td>
+          <td data-order="{{ a.app_name }}">
+            <a href="{{ url_for('web.app_detail', app_id=a.id) }}" class="admin-app-name-link">{{ a.app_name }}</a>
+          </td>
+          <td class="admin-td-ellipsis" title="{{ a.site_origin }}" data-order="{{ a.site_origin }}">{{ a.site_origin }}</td>
+          <td data-order="{{ n_req }}">{{ "{:,}".format(n_req) }}</td>
+          <td data-order="{% if last_rot %}{{ last_rot.isoformat() }}{% else %}1970-01-01T00:00:00+00:00{% endif %}">{% if last_rot %}{{ last_rot.strftime('%Y-%m-%d %H:%M') }}{% else %}—{% endif %}</td>
+          <td>{{ status_badge(a.status) }}</td>
+          <td class="admin-kebab-cell">
+            <details class="admin-kebab">
+              <summary class="admin-kebab-trigger" aria-label="Row actions">
+                <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+              </summary>
+              <div class="admin-kebab-panel" role="menu">
+                <a href="{{ url_for('web.app_detail', app_id=a.id) }}" class="admin-kebab-item" role="menuitem">
+                  <span class="admin-kebab-item-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
+                  <span class="admin-kebab-item-label">Usage &amp; logs</span>
+                </a>
+                {% if a.status == 'pending' %}
+                <form method="post" action="{{ url_for('web.app_approve', app_id=a.id) }}" class="admin-kebab-form" role="none" onclick="event.stopPropagation()">
+                  <button type="submit" class="admin-kebab-item admin-kebab-item--btn" role="menuitem">
+                    <span class="admin-kebab-item-icon"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></span>
+                    <span class="admin-kebab-item-label">Approve</span>
+                  </button>
+                </form>
+                <form method="post" action="{{ url_for('web.app_reject', app_id=a.id) }}" class="admin-kebab-form" role="none" onclick="event.stopPropagation()" onsubmit="return confirm('Reject this application?');">
+                  <button type="submit" class="admin-kebab-item admin-kebab-item--btn admin-kebab-item--danger" role="menuitem">
+                    <span class="admin-kebab-item-icon"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></span>
+                    <span class="admin-kebab-item-label">Reject</span>
+                  </button>
+                </form>
+                {% endif %}
+                <div class="admin-kebab-sep" role="separator"></div>
+                <button type="button" class="admin-kebab-item admin-kebab-item--btn" role="menuitem" data-admin-copy="{{ a.id }}">
+                  <span class="admin-kebab-item-icon"><i class="fa-solid fa-fingerprint" aria-hidden="true"></i></span>
+                  <span class="admin-kebab-item-label">Copy app ID</span>
+                </button>
+                <button type="button" class="admin-kebab-item admin-kebab-item--btn" role="menuitem" data-admin-copy="{{ a.site_origin | e }}">
+                  <span class="admin-kebab-item-icon"><i class="fa-solid fa-globe" aria-hidden="true"></i></span>
+                  <span class="admin-kebab-item-label">Copy domain</span>
+                </button>
+              </div>
+            </details>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="admin-empty">No applications in this view.</p>
+  {% endif %}
+</div>
+<script>
+(function () {
+  document.addEventListener("click", function (ev) {
+    var btn = ev.target.closest("[data-admin-copy]");
+    if (!btn || !navigator.clipboard) return;
+    var text = btn.getAttribute("data-admin-copy");
+    if (text == null) return;
+    ev.preventDefault();
+    navigator.clipboard.writeText(text).catch(function () {});
+  });
+})();
+</script>
+{% endblock %}

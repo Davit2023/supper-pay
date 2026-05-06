@@ -1,0 +1,21 @@
+{% macro copy_field(label, elem_id, text) %}
+<div class="integ-copy-row">
+  <span class="integ-copy-label">{{ label }}</span>
+  <div class="integ-copy-wrap">
+    <code id="{{ elem_id }}" class="integ-copy-code">{{ text }}</code>
+    <button type="button" class="app-btn-secondary integ-copy-btn" data-copy-target="{{ elem_id }}">Copy</button>
+  </div>
+</div>
+{% endmacro %}
+
+{# Masked display; full value in hidden span for clipboard (same pattern as project list). #}
+{% macro masked_credential_row(label, mask_text, elem_id, hidden_value) %}
+<div class="integ-cred-row">
+  <span class="integ-cred-label">{{ label }}</span>
+  <div class="integ-cred-body">
+    <code class="integ-cred-mask" title="Use Copy for the full value">{{ mask_text }}</code>
+    <span id="{{ elem_id }}" class="integ-cred-hidden" aria-hidden="true">{{ hidden_value }}</span>
+    <button type="button" class="app-btn-secondary integ-copy-btn integ-cred-copybtn" data-copy-target="{{ elem_id }}">Copy</button>
+  </div>
+</div>
+{% endmacro %}

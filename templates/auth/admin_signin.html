@@ -1,0 +1,35 @@
+{% extends "layouts/auth.html" %}
+{% block title %}Admin console — Bakong Pay{% endblock %}
+{% block site_footer %}
+<p>Operator sign-in only. Admin accounts are not self-service.</p>
+{% endblock %}
+{% block content %}
+{% from "components/brand.html" import logo_mark %}
+{% from "components/forms.html" import field_class, btn_primary %}
+<div class="auth-card">
+  <div class="auth-logo">
+    <div class="auth-logo-mark">{{ logo_mark("h-10 w-10 rounded-[10px]", "h-6 w-6") }}</div>
+    <div>
+      <div class="auth-title" style="margin-bottom: 0">Admin console</div>
+      <div class="auth-sub" style="margin-top: 2px">Operator workspace</div>
+    </div>
+  </div>
+  <form method="post" action="{{ url_for('web.admin_login') }}" class="space-y-0">
+    {% set nxt = request.args.get('next') %}
+    {% if nxt %}
+    <input type="hidden" name="next" value="{{ nxt }}" />
+    {% endif %}
+    <div class="form-group">
+      <label class="form-label" for="username">Username</label>
+      <input id="username" name="username" autocomplete="username" required class="{{ field_class() }}" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="password">Password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required class="{{ field_class() }}" />
+    </div>
+    <div class="w-full mt-4 flex justify-center" style="margin-top: 24px;">
+      <button type="submit" class="{{ btn_primary() }}">Sign in</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

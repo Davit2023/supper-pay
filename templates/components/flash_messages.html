@@ -1,0 +1,44 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<script>
+(function () {
+  var flashes = {{ messages | tojson }};
+  function iconFor(cat) {
+    if (cat === "danger") return "error";
+    if (cat === "success") return "success";
+    if (cat === "warning") return "warning";
+    return "info";
+  }
+  function show() {
+    if (typeof Swal === "undefined") {
+      setTimeout(show, 30);
+      return;
+    }
+    var Toast = Swal.mixin({
+      toast: true,
+      position: "top-end",
+      showConfirmButton: false,
+      timer: 4500,
+      timerProgressBar: true,
+      background: "#111827",
+      color: "#F0EDE8",
+      customClass: { container: "flash-toast-container" },
+      didOpen: function (toast) {
+        toast.addEventListener("mouseenter", Swal.stopTimer);
+        toast.addEventListener("mouseleave", Swal.resumeTimer);
+      },
+    });
+    flashes.forEach(function (row) {
+      var cat = row[0];
+      var text = row[1];
+      Toast.fire({
+        icon: iconFor(cat),
+        title: text,
+      });
+    });
+  }
+  window.addEventListener("load", show);
+})();
+</script>
+{% endif %}
+{% endwith %}

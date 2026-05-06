@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en" class="theme-dark-orange admin-console h-full">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}Admin — Bakong Pay{% endblock %}</title>
+    {% include "components/developer_head.html" %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/datatables/jquery.dataTables.min.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}" />
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body class="h-screen overflow-hidden antialiased">
+    {% from "components/brand.html" import logo_mark %}
+    {% set ep = request.endpoint %}
+    {% set adm_nm = current_admin.username | default('', true) if current_admin else '' %}
+    {% if adm_nm | length >= 2 %}
+      {% set adm_av = adm_nm[:2] | upper %}
+    {% elif adm_nm %}
+      {% set adm_av = (adm_nm[0] ~ adm_nm[0]) | upper %}
+    {% else %}
+      {% set adm_av = '?' %}
+    {% endif %}
+
+    <div class="portal-layout" id="portalLayout">
+      <div class="portal-sidebar-backdrop" id="sidebarBackdrop"></div>
+
+      <aside class="portal-sidebar portal-sidebar--admin" id="portalSidebar" aria-label="Admin navigation">
+        <div class="portal-logo-area">
+          <div class="portal-logo">
+            <div class="portal-logo-mark">{{ logo_mark("h-8 w-8 rounded-lg", "h-4 w-4") }}</div>
+            <div class="portal-logo-text-wrap">
+              <div class="portal-logo-text">Bakong Pay</div>
+              <div class="portal-logo-sub">Admin console</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="portal-nav-scroll">
+          <nav class="portal-nav">
+            <div class="portal-nav-section">Platform</div>
+            {% if can('view_dashboard') %}
+            <a
+              href="{{ url_for('web.dashboard') }}"
+              class="portal-nav-item {% if ep == 'web.dashboard' %}is-active{% endif %}"
+            >
+              <i class="fa-solid fa-gauge-high portal-nav-icon"></i>
+              <span class="portal-nav-label">Overview</span>
+            </a>
+            {% endif %}
+            {% if can('manage_api_keys') %}
+            <a
+              href="{{ url_for('web.apps_list') }}"
+              class="portal-nav-item {% if ep in ('web.apps_list', 'web.app_detail', 'web.app_approve', 'web.app_reject', 'web.app_issue_key', 'web.api_key_revoke') %}is-active{% endif %}"
+            >
+              <i class="fa-solid fa-puzzle-piece portal-nav-icon"></i>
+              <span class="portal-nav-label">API providers &amp; apps</span>
+            </a>
+            {% endif %}
+            {% if can('manage_users') %}
+            <a
+              href="{{ url_for('web.developers_list') }}"
+              class="portal-nav-item {% if ep in ('web.developers_list', 'web.developers_approve', 'web.developers_reject') %}is-active{% endif %}"
+            >
+              <i class="fa-solid fa-users portal-nav-icon"></i>
+              <span class="portal-nav-label">Developer users</span>
+            </a>
+            {% endif %}
+
+            <div class="portal-nav-section">Security &amp; access</div>
+            <a
+              href="{{ url_for('web.site_config') }}"
+              class="portal-nav-item {% if ep == 'web.site_config' %}is-active{% endif %}"
+            >
+              <i class="fa-solid fa-sliders portal-nav-icon"></i>
+              <span class="portal-nav-label">Platform config</span>
+            </a>
+            {% if can('manage_security') %}
+            <a
+              href="{{ url_for('web.security') }}"              class="portal-nav-item {% if ep in ('web.security', 'web.security_origin_delete', 'web.security_block_delete') %}is-active{% endif %}"
+            >
+              <i class="fa-solid fa-shield-halved portal-nav-icon"></i>
+              <span class="portal-nav-label">CORS &amp; IP policy</span>
+            </a>
+            {% endif %}
+            {% if can('view_logs') %}
+            <a
+              href="{{ url_for('web.logs') }}"
+              class="portal-nav-item {% if ep == 'web.logs' %}is-active{% endif %}"
+            >
+              <i class="fa-solid fa-clipboard-list portal-nav-icon"></i>
+              <span class="portal-nav-label">Audit logs</span>
+            </a>
+            {% endif %}
+            {% if can('manage_users') %}
+            <a
+              href="{{ url_for('web.users_list') }}"
+              class="portal-nav-item {% if ep in ('web.users_list', 'web.users_set_role', 'web.users_toggle_active', 'web.users_set_password') %}is-active{% endif %}"
+            >
+              <i class="fa-solid fa-user-shield portal-nav-icon"></i>
+              <span class="portal-nav-label">Operator team</span>
+            </a>
+            <a
+              href="{{ url_for('web.roles_list') }}"
+              class="portal-nav-item {% if ep == 'web.roles_list' %}is-active{% endif %}"
+            >
+              <i class="fa-solid fa-shield-halved portal-nav-icon"></i>
+              <span class="portal-nav-label">Roles &amp; permissions</span>
+            </a>
+            {% endif %}
+          </nav>
+        </div>
+
+        <div class="portal-sidebar-bottom">
+          {% if current_admin %}
+          <div class="portal-account-menu" id="accountMenu">
+            <button type="button" class="portal-account-trigger" id="accountTrigger" aria-expanded="false" aria-haspopup="true">
+              <div class="portal-avatar" aria-hidden="true">{{ adm_av }}</div>
+              <div class="portal-user-info">
+                <div class="portal-user-name" title="{{ adm_nm }}">{{ adm_nm }}</div>
+                <div class="portal-user-plan">
+                  <span class="portal-status-dot portal-status-dot--ok"></span>{{ role_label }}
+                </div>
+              </div>
+              <i class="fa-solid fa-chevron-up portal-account-chevron"></i>
+            </button>
+
+            <div class="portal-account-popup" id="accountPopup" hidden>
+              <div class="portal-account-popup-header">
+                <div class="portal-account-popup-av">{{ adm_av }}</div>
+                <div>
+                  <div class="portal-account-popup-name">{{ adm_nm }}</div>
+                  <div class="portal-account-popup-email">{{ role_label }}</div>
+                </div>
+              </div>
+              <div class="portal-account-popup-divider"></div>
+              <a href="{{ url_for('web.home') }}" class="portal-account-popup-item">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Developer site
+              </a>
+              <form method="post" action="{{ url_for('web.admin_logout') }}" class="portal-account-popup-logout">
+                <button type="submit" class="portal-account-popup-item portal-account-popup-item--danger">
+                  <i class="fa-solid fa-right-from-bracket"></i> Sign out
+                </button>
+              </form>
+            </div>
+          </div>
+          {% endif %}
+        </div>
+      </aside>
+
+      <div class="portal-main">
+        <header class="portal-topbar">
+          <div class="portal-topbar-left">
+            <button type="button" class="portal-sidebar-toggle" id="sidebarToggle" aria-label="Toggle sidebar">
+              <i class="fa-solid fa-bars"></i>
+            </button>
+            <span class="portal-page-title">{% block admin_header_title %}Console{% endblock %}</span>
+            {% if role_label %}
+            <span class="portal-admin-console-accent">
+              <i class="fa-solid fa-shield-halved" aria-hidden="true"></i>
+              {{ role_label }}
+            </span>
+            {% endif %}
+          </div>
+        </header>
+
+        <div class="portal-content">
+          <div class="portal-content-inner">
+            {% include "components/flash_messages.html" %}
+            {% block content %}{% endblock %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var sidebar = document.getElementById("portalSidebar");
+        var toggle = document.getElementById("sidebarToggle");
+        var backdrop = document.getElementById("sidebarBackdrop");
+        var DESKTOP = 1024;
+
+        function isMobile() {
+          return window.innerWidth < DESKTOP;
+        }
+
+        if (toggle && sidebar) {
+          toggle.addEventListener("click", function () {
+            if (isMobile()) {
+              var open = sidebar.classList.toggle("is-open");
+              if (backdrop) backdrop.classList.toggle("is-visible", open);
+            } else {
+              sidebar.classList.toggle("is-collapsed");
+            }
+          });
+        }
+
+        if (backdrop) {
+          backdrop.addEventListener("click", function () {
+            sidebar.classList.remove("is-open");
+            backdrop.classList.remove("is-visible");
+          });
+        }
+
+        window.addEventListener("resize", function () {
+          if (!isMobile()) {
+            sidebar.classList.remove("is-open");
+            if (backdrop) backdrop.classList.remove("is-visible");
+          }
+        });
+
+        var accountTrigger = document.getElementById("accountTrigger");
+        var accountPopup = document.getElementById("accountPopup");
+
+        if (accountTrigger && accountPopup) {
+          accountTrigger.addEventListener("click", function (e) {
+            e.stopPropagation();
+            var open = accountPopup.hidden;
+            accountPopup.hidden = !open;
+            accountTrigger.setAttribute("aria-expanded", String(open));
+            accountTrigger.classList.toggle("is-open", open);
+          });
+
+          document.addEventListener("click", function (e) {
+            if (!accountTrigger.contains(e.target) && !accountPopup.contains(e.target)) {
+              accountPopup.hidden = true;
+              accountTrigger.setAttribute("aria-expanded", "false");
+              accountTrigger.classList.remove("is-open");
+            }
+          });
+        }
+      })();
+    </script>
+    <script src="{{ url_for('static', filename='vendor/jquery/jquery-3.7.1.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='vendor/datatables/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin-datatables.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/admin-kebab.js') }}"></script>
+  </body>
+</html>

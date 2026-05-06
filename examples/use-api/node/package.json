@@ -1,0 +1,14 @@
+{
+  "name": "bakong-pay-examples",
+  "version": "1.0.0",
+  "description": "Bakong Pay API usage examples (Node.js, built-in fetch)",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "health":     "node 01_health.js",
+    "create-qr":  "node 02_create_qr.js",
+    "poll":       "node 03_poll_status.js",
+    "payment":    "node 04_get_payment.js",
+    "full-flow":  "node full_flow.js"
+  }
+}

@@ -1,0 +1,44 @@
+{% extends "layouts/app_portal.html" %}
+{% block title %}New project — Bakong Pay{% endblock %}
+{% block page_title %}New project{% endblock %}
+{% from "components/forms.html" import field_class, btn_primary %}
+{% block content %}
+<div class="app-card" style="padding: 20px">
+  <p class="portal-nav-section" style="padding: 0 0 8px">Projects</p>
+  <h1 style="font-size: 16px; font-weight: 600; color: var(--app-text); margin-bottom: 6px">Register an app project</h1>
+  <p class="auth-sub" style="margin-bottom: 22px">
+    Linked to <strong style="color: var(--app-text)">{{ current_developer.username }}</strong>. An operator reviews your origin and issues an API key for payments.
+  </p>
+  <form method="post" action="{{ url_for('web.register_app_public') }}" class="space-y-0">
+    <div class="form-group">
+      <label class="form-label" for="site_url">Site URL (origin)</label>
+      <input
+        id="site_url"
+        name="site_url"
+        type="text"
+        required
+        placeholder="https://checkout.myshop.com"
+        class="{{ field_class() }}"
+      />
+      <p class="form-hint">Scheme + host; path ignored. Must match browser CORS origin.</p>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="app_name">Project name</label>
+      <input id="app_name" name="app_name" required minlength="2" maxlength="128" class="{{ field_class() }}" />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="description">Description</label>
+      <textarea
+        id="description"
+        name="description"
+        rows="4"
+        maxlength="4000"
+        class="{{ field_class() }}"
+        style="min-height: 100px; resize: vertical"
+        placeholder="What does your product do? How will it use the payments API?"
+      ></textarea>
+    </div>
+    <button type="submit" class="{{ btn_primary() }}">Submit for review</button>
+  </form>
+</div>
+{% endblock %}

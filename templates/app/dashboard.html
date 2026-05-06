@@ -1,0 +1,386 @@
+{% extends "layouts/app_portal.html" %}
+{% block title %}Overview — Bakong Pay{% endblock %}
+{% block page_title %}Overview{% endblock %}
+{% from "components/app_status.html" import status_badge %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+{% endblock %}
+
+{% block content %}
+
+{# ── Stat counts ── #}
+{% set total_projects  = apps | length %}
+{% set active_keys     = apps | selectattr('status', 'equalto', 'approved') | list | length %}
+{% set pending_review  = apps | selectattr('status', 'equalto', 'pending')  | list | length %}
+{% set rejected_count  = total_projects - active_keys - pending_review %}
+
+<div class="dash-wrap">
+
+  {# ── Account alert banner ── #}
+  {% if developer_account_status == 'pending' %}
+  <div class="dash-alert dash-alert--warn">
+    <i class="fa-solid fa-clock-rotate-left"></i>
+    <div>
+      <strong>Account pending review</strong>
+      <span>New project creation is locked until an operator approves your account.</span>
+    </div>
+  </div>
+  {% elif developer_account_status == 'rejected' %}
+  <div class="dash-alert dash-alert--danger">
+    <i class="fa-solid fa-circle-xmark"></i>
+    <div>
+      <strong>Account not approved</strong>
+      <span>{% if current_developer.account_review_note %}{{ current_developer.account_review_note }}{% else %}Contact your platform operator if this is unexpected.{% endif %}</span>
+    </div>
+  </div>
+  {% endif %}
+
+  {# ── Stats row ── #}
+  <div class="dash-stats">
+    <div class="dash-stat">
+      <div class="dash-stat-icon dash-stat-icon--default">
+        <i class="fa-solid fa-folder-open"></i>
+      </div>
+      <div class="dash-stat-body">
+        <div class="dash-stat-label">Total Projects</div>
+        <div class="dash-stat-value">{{ total_projects }}</div>
+      </div>
+    </div>
+    <div class="dash-stat">
+      <div class="dash-stat-icon dash-stat-icon--green">
+        <i class="fa-solid fa-key"></i>
+      </div>
+      <div class="dash-stat-body">
+        <div class="dash-stat-label">Active API Keys</div>
+        <div class="dash-stat-value">{{ active_keys }}</div>
+      </div>
+    </div>
+    <div class="dash-stat">
+      <div class="dash-stat-icon dash-stat-icon--blue">
+        <i class="fa-solid fa-bolt"></i>
+      </div>
+      <div class="dash-stat-body">
+        <div class="dash-stat-label">API Calls (7d)</div>
+        <div class="dash-stat-value" id="statApiCalls">—</div>
+      </div>
+    </div>
+    <div class="dash-stat">
+      <div class="dash-stat-icon dash-stat-icon--gold">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div class="dash-stat-body">
+        <div class="dash-stat-label">Account</div>
+        <div class="dash-stat-value dash-stat-value--sm">
+          {% if developer_is_approved %}
+            <span style="color:var(--app-success)">Approved</span>
+          {% elif developer_account_status == 'rejected' %}
+            <span style="color:var(--app-danger)">Rejected</span>
+          {% else %}
+            <span style="color:var(--app-gold-bright)">Pending</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {# ── Charts row ── #}
+  <div class="dash-charts">
+    <div class="app-card dash-chart-card">
+      <div class="dash-card-hd">
+        <div>
+          <div class="dash-card-title">API Request Activity</div>
+          <div class="dash-card-sub">Requests per day — last 7 days</div>
+        </div>
+        <span class="dash-badge dash-badge--accent">
+          <i class="fa-solid fa-arrow-trend-up"></i> Live
+        </span>
+      </div>
+      <div id="chartApiActivity" style="height:200px;width:100%"></div>
+    </div>
+
+    <div class="app-card dash-chart-card">
+      <div class="dash-card-hd">
+        <div>
+          <div class="dash-card-title">Project Status</div>
+          <div class="dash-card-sub">Approval distribution</div>
+        </div>
+      </div>
+      <div id="chartProjectStatus" style="height:200px;width:100%"></div>
+    </div>
+  </div>
+
+  {# ── Two-column: features + projects ── #}
+  <div class="dash-two-col">
+
+    {# Features panel #}
+    <div class="app-card dash-features">
+      <div class="dash-card-hd">
+        <div>
+          <div class="dash-card-title">
+            <i class="fa-solid fa-sparkles" style="color:var(--app-gold);font-size:12px;margin-right:6px"></i>
+            Platform Capabilities
+          </div>
+          <div class="dash-card-sub">What you can build with Bakong Pay API</div>
+        </div>
+      </div>
+
+      <div class="dash-feature-list">
+        <div class="dash-feature">
+          <div class="dash-feature-icon dash-fi--accent">
+            <i class="fa-solid fa-bolt"></i>
+          </div>
+          <div class="dash-feature-body">
+            <div class="dash-feature-name">Instant Payments</div>
+            <div class="dash-feature-desc">Real-time Bakong QR &amp; deep-link initiation via REST API.</div>
+          </div>
+        </div>
+        <div class="dash-feature">
+          <div class="dash-feature-icon dash-fi--blue">
+            <i class="fa-brands fa-connectdevelop"></i>
+          </div>
+          <div class="dash-feature-body">
+            <div class="dash-feature-name">Webhook Callbacks</div>
+            <div class="dash-feature-desc">Push payment status events to your server in real time.</div>
+          </div>
+        </div>
+        <div class="dash-feature">
+          <div class="dash-feature-icon dash-fi--green">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div class="dash-feature-body">
+            <div class="dash-feature-name">Signed Requests</div>
+            <div class="dash-feature-desc">HMAC-SHA256 signing keeps your integration tamper-proof.</div>
+          </div>
+        </div>
+        <div class="dash-feature">
+          <div class="dash-feature-icon dash-fi--gold">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+          <div class="dash-feature-body">
+            <div class="dash-feature-name">Transaction Logs</div>
+            <div class="dash-feature-desc">Full audit trail per project — searchable &amp; exportable.</div>
+          </div>
+        </div>
+        <div class="dash-feature">
+          <div class="dash-feature-icon dash-fi--purple">
+            <i class="fa-solid fa-globe"></i>
+          </div>
+          <div class="dash-feature-body">
+            <div class="dash-feature-name">Multi-Origin Support</div>
+            <div class="dash-feature-desc">Register multiple site origins under separate projects.</div>
+          </div>
+        </div>
+        <div class="dash-feature">
+          <div class="dash-feature-icon dash-fi--default">
+            <i class="fa-solid fa-code"></i>
+          </div>
+          <div class="dash-feature-body">
+            <div class="dash-feature-name">Developer SDKs</div>
+            <div class="dash-feature-desc">JavaScript, Python &amp; REST — integrate in minutes.</div>
+          </div>
+        </div>
+      </div>
+
+      {% if developer_is_approved %}
+      <div class="dash-features-footer">
+        <a href="{{ url_for('web.developer_projects_list') }}" class="app-btn-primary" style="width:auto;padding:8px 16px;font-size:12px">
+          <i class="fa-solid fa-plus"></i> New project
+        </a>
+        <span style="font-size:12px;color:var(--app-text-faint)">Each project gets its own API key</span>
+      </div>
+      {% endif %}
+    </div>
+
+    {# Projects table #}
+    <div class="app-card">
+      <div class="dash-card-hd">
+        <div>
+          <div class="dash-card-title">Your Projects</div>
+          <div class="dash-card-sub">
+            {{ total_projects }} project{% if total_projects != 1 %}s{% endif %} submitted for API access
+          </div>
+        </div>
+        {% if developer_is_approved %}
+        <a href="{{ url_for('web.developer_projects_list') }}" class="dash-badge dash-badge--subtle" style="text-decoration:none">
+          <i class="fa-solid fa-plus"></i> New
+        </a>
+        {% endif %}
+      </div>
+
+      {% if apps %}
+      <div class="portal-table-wrap" style="border:none;border-radius:0">
+        <table class="portal-table">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Site origin</th>
+              <th>Status</th>
+              <th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for a in apps %}
+            <tr>
+              <td>
+                <a href="{% if a.archived_by_developer %}{{ url_for('web.developer_app_settings', app_id=a.id, tab='danger') }}{% else %}{{ url_for('web.developer_app_project', app_id=a.id) }}{% endif %}"
+                   style="color:var(--app-info);font-weight:600;text-decoration:none">
+                  {{ a.app_name }}
+                </a>
+                {% if a.archived_by_developer %}
+                <span class="proj-card-pill" style="margin-left:6px;vertical-align:middle">Disabled</span>
+                {% endif %}
+              </td>
+              <td class="dash-projects-origin-cell" title="{{ a.site_origin }}">{{ a.site_origin }}</td>
+              <td>{{ status_badge(a.status) }}</td>
+              <td style="color:var(--app-text-faint);white-space:nowrap;font-size:12px">
+                {{ a.created_at.strftime('%b %d, %Y') }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="dash-empty">
+        <div class="dash-empty-icon"><i class="fa-solid fa-folder-open"></i></div>
+        <div class="dash-empty-title">No projects yet</div>
+        <div class="dash-empty-sub">
+          {% if developer_is_approved %}
+            Create a project to request an API key.
+          {% else %}
+            After account approval, use <strong style="color:var(--app-text)">New project</strong> in the sidebar.
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+
+  </div>{# /dash-two-col #}
+</div>{# /dash-wrap #}
+
+<script>
+(function () {
+  var ACCENT  = '#e63946';
+  var SUCCESS = '#2dd4bf';
+  var GOLD    = '#f0c96a';
+  var BORDER  = '#1e2d45';
+  var MUTED   = '#5a6478';
+  var TEXT    = '#f0ede8';
+  var SURFACE = '#1a2235';
+
+  /* ── Day labels ── */
+  var days = [];
+  for (var i = 6; i >= 0; i--) {
+    var d = new Date(); d.setDate(d.getDate() - i);
+    days.push(d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }));
+  }
+
+  /* Placeholder series — wire up real data from template context here */
+  var apiData = [0, 0, 0, 0, 0, 0, 0];
+
+  /* ── API activity line chart ── */
+  var actEl = document.getElementById('chartApiActivity');
+  if (actEl) {
+    var actChart = echarts.init(actEl, null, { renderer: 'svg' });
+    actChart.setOption({
+      backgroundColor: 'transparent',
+      grid: { top: 16, right: 16, bottom: 36, left: 44 },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: SURFACE,
+        borderColor: BORDER,
+        textStyle: { color: TEXT, fontSize: 12 },
+        formatter: function (p) {
+          return p[0].name + '<br/><b>' + p[0].value + '</b> requests';
+        }
+      },
+      xAxis: {
+        type: 'category', data: days,
+        axisLine: { lineStyle: { color: BORDER } },
+        axisTick: { show: false },
+        axisLabel: { color: MUTED, fontSize: 11 },
+        splitLine: { show: false }
+      },
+      yAxis: {
+        type: 'value', minInterval: 1,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: MUTED, fontSize: 11 },
+        splitLine: { lineStyle: { color: BORDER, type: 'dashed' } }
+      },
+      series: [{
+        data: apiData, type: 'line', smooth: 0.4,
+        symbol: 'circle', symbolSize: 6,
+        lineStyle: { color: ACCENT, width: 2.5 },
+        itemStyle: { color: ACCENT, borderColor: SURFACE, borderWidth: 2 },
+        areaStyle: {
+          color: {
+            type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
+            colorStops: [
+              { offset: 0, color: 'rgba(230,57,70,0.28)' },
+              { offset: 1, color: 'rgba(230,57,70,0.02)' }
+            ]
+          }
+        }
+      }]
+    });
+    document.getElementById('statApiCalls').textContent =
+      apiData.reduce(function (a, b) { return a + b; }, 0);
+    window.addEventListener('resize', function () { actChart.resize(); });
+  }
+
+  /* ── Project status donut ── */
+  var stEl = document.getElementById('chartProjectStatus');
+  if (stEl) {
+    var stChart = echarts.init(stEl, null, { renderer: 'svg' });
+    var approved = {{ apps | selectattr('status', 'equalto', 'approved') | list | length }};
+    var pending  = {{ apps | selectattr('status', 'equalto', 'pending')  | list | length }};
+    var total    = {{ apps | length }};
+    var rejected = total - approved - pending;
+
+    if (total === 0) {
+      stChart.setOption({
+        backgroundColor: 'transparent',
+        graphic: [{
+          type: 'text', left: 'center', top: 'middle',
+          style: { text: 'No projects yet', fill: MUTED, fontSize: 13 }
+        }]
+      });
+    } else {
+      var slices = [
+        { value: approved, name: 'Approved', itemStyle: { color: SUCCESS } },
+        { value: pending,  name: 'Pending',  itemStyle: { color: GOLD } },
+        { value: rejected, name: 'Rejected', itemStyle: { color: ACCENT } }
+      ].filter(function (d) { return d.value > 0; });
+
+      stChart.setOption({
+        backgroundColor: 'transparent',
+        tooltip: {
+          trigger: 'item',
+          backgroundColor: SURFACE, borderColor: BORDER,
+          textStyle: { color: TEXT, fontSize: 12 },
+          formatter: '{b}: {c} ({d}%)'
+        },
+        legend: {
+          bottom: 4, left: 'center', orient: 'horizontal',
+          textStyle: { color: '#8a94a6', fontSize: 11 },
+          itemWidth: 9, itemHeight: 9, itemGap: 14
+        },
+        series: [{
+          name: 'Projects', type: 'pie',
+          radius: ['38%', '64%'], center: ['50%', '46%'],
+          label: { show: false },
+          emphasis: {
+            label: { show: true, fontSize: 14, fontWeight: 'bold', color: TEXT }
+          },
+          data: slices
+        }]
+      });
+    }
+    window.addEventListener('resize', function () { stChart.resize(); });
+  }
+})();
+</script>
+
+{% endblock %}
